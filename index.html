@@ -1,0 +1,3903 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESTADO PRELIMINAR CUMPLIMIENTO DE SERVICIOS Y ACCIDENTALIDAD</title>
+
+  <!-- Tipografía corporativa Inter con respaldo de sistema -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Librerías externas: Chart.js (gráficos) y SheetJS (lectura de .xlsx, .xls y .xlsm) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       VARIABLES DE DISEÑO Y PALETA CORPORATIVA SOBRIA (MODO CLARO)
+       ===================================================================== */
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --surface: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --navy: #0f172a;
+      --navy-soft: #1e293b;
+      --amber: #c8961e;
+      --amber-soft: #fdf8ec;
+      --ok: #059669;
+      --wa: #b45309;
+      --bad: #b91c1c;
+      --blue: #0369a1;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    /* =====================================================================
+       RESET BÁSICO, TIPOGRAFÍA Y ALINEACIÓN NUMÉRICA
+       ===================================================================== */
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 13px/1.45 'Inter', system-ui, -apple-system, Arial, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =====================================================================
+       ENCABEZADO FIJO (PC) Y BANNER CON DEGRADADO AMARILLO CORPORATIVO
+       ===================================================================== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      box-shadow: 0 1px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .ban {
+      background: linear-gradient(90deg, #ffe047 0%, #f8c107 58%, #e89b00 100%);
+      border-radius: 12px;
+      border-bottom: 3px solid #c27803;
+      padding: 11px 18px;
+      color: #0f172a;
+      box-shadow: var(--shadow);
+    }
+
+    .ban-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #0f172a;
+    }
+
+    .ban-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ban-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #0f172a;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .ban-chip #clock {
+      color: #7f1d1d;
+      font-weight: 800;
+    }
+
+    .header-actions {
+      margin-top: 9px;
+      gap: 10px;
+    }
+
+    .header-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .sp {
+      justify-content: space-between;
+    }
+
+    .mut {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       BOTONES, PESTAÑAS, CAMPOS Y PASTILLAS DE ESTADO
+       ===================================================================== */
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-secondary);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+      touch-action: manipulation;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--surface);
+      border-color: #94a3b8;
+      color: var(--text);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn.p {
+      background: var(--amber-soft);
+      border-color: #c8961e;
+      color: #5c3d06;
+      font-weight: 700;
+    }
+
+    .btn.p:hover {
+      background: #f9ecc9;
+      border-color: #a87b12;
+      color: #422a03;
+    }
+
+    .btn.on {
+      background: var(--navy-soft);
+      border-color: var(--navy-soft);
+      color: #ffffff;
+    }
+
+    .btn.on:hover {
+      background: var(--navy);
+      color: #ffffff;
+    }
+
+    .btn.tab {
+      border-color: var(--border);
+      background: var(--surface);
+    }
+
+    .btn.tab.on {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+      box-shadow: inset 0 -2px 0 var(--amber);
+    }
+
+    .fld {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 145px;
+    }
+
+    .fld label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    select,
+    input[type="text"],
+    input[type="search"] {
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+      min-height: 33px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    select:focus,
+    input[type="text"]:focus,
+    input[type="search"]:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.12);
+    }
+
+    select:disabled {
+      background: var(--surface);
+      color: var(--muted);
+      cursor: not-allowed;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Clases semánticas de semáforo */
+    .ok { color: var(--ok); }
+    .wa { color: var(--wa); }
+    .bad { color: var(--bad); }
+
+    .bg-ok { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .bg-wa { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .bg-bad { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .bg-next { background: #fef3c7; color: #78350f; border-color: #f59e0b; font-weight: 700; }
+
+    /* =====================================================================
+       CONTENEDOR PRINCIPAL, ESTADO VACÍO, TARJETAS Y GRILLAS
+       ===================================================================== */
+    main {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px 20px 32px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    #v-ger, #v-ope, #v-sc {
+      grid-template-columns: minmax(0, 1fr);
+      min-width: 0;
+    }
+
+    #empty {
+      text-align: center;
+      padding: 46px 24px;
+      border: 2px dashed var(--border-strong);
+      border-radius: 14px;
+      background: var(--card);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    #empty.drag {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    #empty h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    #empty p {
+      margin: 0 auto 18px;
+      max-width: 560px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pills-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .card h3 {
+      margin: 0 0 3px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      margin: 0 0 8px;
+    }
+
+    /* Tarjeta destacada del indicador principal ICS */
+    .card-ics {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border-color: var(--border-strong);
+      border-top: 3px solid var(--blue);
+    }
+
+    .g {
+      display: grid;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ksc { grid-template-columns: minmax(190px, 1fr) minmax(320px, 3fr); }
+    .r57 { grid-template-columns: 5fr 7fr; }
+    .span2 { grid-column: 1 / -1; }
+
+    .sc-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: center;
+    }
+
+    .sc-metric {
+      border-left: 1px solid var(--border);
+      padding-left: 12px;
+      min-width: 0;
+    }
+
+    .sc-metric:first-child {
+      border-left: none;
+      padding-left: 0;
+    }
+
+    /* =====================================================================
+       RELOJES (GAUGES) Y TARJETAS KPI
+       ===================================================================== */
+    .gg {
+      position: relative;
+      height: 126px;
+    }
+
+    .gt {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 4px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .gt b {
+      font-size: 23px;
+      font-weight: 700;
+      display: block;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .gt span {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi .l {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi .v {
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi .sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    /* =====================================================================
+       PANEL DE SEGURIDAD VIAL (ISV) — ESTÉTICA SOBRIA
+       ===================================================================== */
+    .isv-wrap {
+      display: grid;
+      gap: 14px;
+    }
+
+    .isv-top {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .isv-group {
+      border-radius: 10px;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .isv-group-indices {
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .isv-group-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #475569;
+    }
+
+    .isv-indices-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .isv-indices-grid.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .isv-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .isv-card.main {
+      border: 1px solid var(--border-strong);
+      border-top: 3px solid var(--blue);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .isv-card .l {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .isv-card .v {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .isv-card .small-pts {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .isv-acc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .isv-card.vand { border-left: 3px solid #64748b; }
+    .isv-card.acc-ok { border-left: 3px solid var(--ok); }
+    .isv-card.acc-wa { border-left: 3px solid var(--wa); }
+    .isv-card.acc-bad { border-left: 3px solid var(--bad); }
+
+    /* =====================================================================
+       BARRAS SEGMENTADAS DE MOTIVOS Y TOOLTIP FLOTANTE
+       ===================================================================== */
+    .seg {
+      display: flex;
+      height: 30px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #e2e8f0;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seg-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: filter 0.12s ease;
+      overflow: hidden;
+      min-width: 2px;
+    }
+
+    .seg-item:last-child {
+      border-right: none;
+    }
+
+    .seg-item:hover {
+      filter: brightness(1.09);
+    }
+
+    .leg {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 6px;
+      transition: background 0.12s ease;
+    }
+
+    .leg-item:hover {
+      background: var(--bg);
+    }
+
+    .leg-item b {
+      font-weight: 600;
+    }
+
+    .leg-item i {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Tooltip flotante para barras de motivos (mouse y táctil) */
+    #tip {
+      position: fixed;
+      z-index: 80;
+      pointer-events: none;
+      background: var(--navy);
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      max-width: 280px;
+      line-height: 1.45;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #tip.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =====================================================================
+       CONTENEDORES DE GRÁFICOS, LISTA DE BRECHAS (SIN BARRAS) Y TABLAS
+       ===================================================================== */
+    .ch {
+      height: 265px;
+      position: relative;
+      width: 100%;
+    }
+
+    .ch-km {
+      height: 310px;
+    }
+
+    .ch-scroll {
+      width: 100%;
+    }
+
+    /* Filas limpias del bloque de brechas (sin barras de progreso) */
+    .gap-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      border-radius: 8px;
+      transition: background 0.12s ease;
+    }
+
+    .gap-row:last-child {
+      border-bottom: none;
+    }
+
+    .gap-row:hover {
+      background: var(--surface);
+    }
+
+    .gap-info {
+      min-width: 0;
+    }
+
+    .gap-info b {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .gap-res {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      text-align: right;
+      min-width: 0;
+    }
+
+    /* Contenedores con scroll y barras sutiles */
+    .sc {
+      overflow: auto;
+      max-height: 440px;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .sc::-webkit-scrollbar,
+    .mx-wrap::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    .sc::-webkit-scrollbar-thumb,
+    .mx-wrap::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+
+    .sc::-webkit-scrollbar-track,
+    .mx-wrap::-webkit-scrollbar-track {
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover td {
+      background: #f8fafc;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: #475569;
+      border-bottom: 1px solid var(--border-strong);
+      cursor: pointer;
+    }
+
+    th:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    td.l, th.l { text-align: left; }
+    th.c { text-align: center; }
+
+    /* Destaque visual sutil para la columna ICS en Seguimiento por ruta */
+    td.col-ics {
+      background: rgba(3, 105, 161, 0.055);
+      border-left: 1px solid rgba(3, 105, 161, 0.14);
+      border-right: 1px solid rgba(3, 105, 161, 0.14);
+    }
+
+    tbody tr:hover td.col-ics {
+      background: rgba(3, 105, 161, 0.1);
+    }
+
+    /* Resaltado de próximo despacho en Servicios clave */
+    tr.sc-next td {
+      background: #fef9e7 !important;
+      border-top: 2px solid #f59e0b;
+      border-bottom: 2px solid #f59e0b;
+    }
+
+    tr.sc-next td.sc-td-sal {
+      font-weight: 800;
+      color: #92400e;
+    }
+
+    /* =====================================================================
+       MATRIZ UNIFICADA DESGLOSADA (PÉRDIDAS TOTALES + PARCIALES)
+       ===================================================================== */
+    .mx-wrap {
+      overflow-x: auto;
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #mxUni {
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 11.5px;
+    }
+
+    #mxUni th,
+    #mxUni td {
+      position: static;
+      padding: 6px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #f1f5f9;
+      text-align: right;
+      white-space: nowrap;
+      cursor: default;
+    }
+
+    #mxUni th.l,
+    #mxUni td.l {
+      text-align: left;
+    }
+
+    /* Columna PATIO fija al desplazar horizontalmente */
+    #mxUni .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      background: #ffffff;
+      border-right: 2px solid #94a3b8;
+      box-shadow: 3px 0 6px -2px rgba(15, 23, 42, 0.08);
+      min-width: 150px;
+    }
+
+    #mxUni thead .sticky-col {
+      background: var(--surface);
+      z-index: 5;
+      color: var(--text);
+    }
+
+    #mxUni tbody tr:hover td.sticky-col {
+      background: #f1f5f9;
+    }
+
+    #mxUni .msep {
+      border-left: 2px solid #94a3b8 !important;
+    }
+
+    #mxUni .sec-tot {
+      background: #fef2f2;
+      color: #7f1d1d;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    #mxUni .sec-parc {
+      background: #fffbeb;
+      color: #78350f;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    #mxUni .sec-gen {
+      background: #1e293b;
+      color: #f8fafc;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    #mxUni .mh-t0 { background: #fee2e2; color: #7f1d1d; text-align: center; font-weight: 700; }
+    #mxUni .mh-t1 { background: #f8fafc; color: #334155; text-align: center; font-weight: 700; }
+    #mxUni .mg-t0 { background: #fff7f7; }
+    #mxUni .mg-t1 { background: #fcfcfd; }
+
+    #mxUni .mh-p0 { background: #fef3c7; color: #78350f; text-align: center; font-weight: 700; }
+    #mxUni .mh-p1 { background: #eff6ff; color: #1e3a8a; text-align: center; font-weight: 700; }
+    #mxUni .mg-p0 { background: #fffdf5; }
+    #mxUni .mg-p1 { background: #f8fbff; }
+
+    #mxUni .sub-g {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    #mxUni thead .sub-g {
+      text-align: center;
+    }
+
+    #mxUni .mx-total-row td {
+      background: #e2e8f0 !important;
+      font-weight: 800;
+      border-top: 2px solid #64748b;
+      border-bottom: none;
+    }
+
+    #mxUni .mx-total-row td.sticky-col {
+      background: #e2e8f0 !important;
+    }
+
+    /* Notificación tipo toast (sin alert/confirm) */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--navy);
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #toast.err {
+      background: #991b1b;
+    }
+
+    /* =====================================================================
+       DISEÑO RESPONSIVO (TABLET Y MÓVIL — SIN AFECTAR PC)
+       ===================================================================== */
+    @media (max-width: 1100px) {
+      .g5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .r57, .g2, .ksc { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      header {
+        position: static;
+        padding: 8px 10px;
+      }
+
+      .ban {
+        padding: 10px 12px;
+        gap: 6px;
+      }
+
+      .ban-title {
+        font-size: 12.5px;
+        line-height: 1.3;
+      }
+
+      .ban-meta {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .ban-chip {
+        font-size: 10.5px;
+        padding: 3px 8px;
+      }
+
+      .header-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .header-nav {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+      }
+
+      .header-nav .btn.tab {
+        font-size: 11px;
+        padding: 7px 6px;
+        white-space: normal;
+        line-height: 1.15;
+        text-align: center;
+      }
+
+      .upload-btn {
+        width: 100%;
+      }
+
+      main {
+        padding: 10px 10px 24px;
+        gap: 10px;
+      }
+
+      .card {
+        padding: 12px;
+      }
+
+      /* Pastillas de patio desplazables horizontalmente en móvil */
+      .pills-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .pills-bar .btn {
+        flex-shrink: 0;
+        font-size: 11.5px;
+        padding: 6px 10px;
+      }
+
+      .fld {
+        min-width: 0;
+        flex: 1 1 46%;
+      }
+
+      /* Relojes: ICS arriba a ancho completo + otros 4 en 2x2 */
+      .g5 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .card-ics {
+        grid-column: 1 / -1;
+        order: -1;
+      }
+
+      .gg {
+        height: 104px;
+      }
+
+      .gt b {
+        font-size: 19px;
+      }
+
+      /* 4 KPIs en 2x2 */
+      .g4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .kpi .v {
+        font-size: 20px;
+      }
+
+      /* ISV: Masivo Capital arriba a ancho completo, Kennedy y Suba lado a lado */
+      .isv-indices-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .isv-indices-grid.cols-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .isv-indices-grid .isv-card.main {
+        grid-column: 1 / -1;
+      }
+
+      .isv-acc-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .isv-card .v {
+        font-size: 22px;
+      }
+
+      /* Resumen de Servicios clave apilado */
+      .sc-summary-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .sc-metric {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        padding-left: 0;
+        padding-top: 8px;
+      }
+
+      .sc-metric:first-child {
+        border-top: none;
+        padding-top: 0;
+      }
+
+      /* Pareto desplazable horizontalmente para que no se solapen etiquetas */
+      .ch-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .ch-scroll .ch {
+        min-width: 580px;
+      }
+
+      .gap-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 9px 6px;
+      }
+
+      .gap-res {
+        align-items: flex-start;
+        text-align: left;
+      }
+
+      #mxUni .sticky-col {
+        min-width: 118px;
+        max-width: 132px;
+        white-space: normal;
+        line-height: 1.2;
+      }
+
+      .ch-km {
+        height: 290px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       ENCABEZADO FIJO CON BANNER CORPORATIVO AMARILLO Y NAVEGACIÓN
+       ===================================================================== -->
+  <header>
+    <div class="ban row sp">
+      <div class="ban-title">ESTADO PRELIMINAR CUMPLIMIENTO DE SERVICIOS Y ACCIDENTALIDAD</div>
+      <div class="ban-meta">
+        <span class="ban-chip" id="banDate">—</span>
+        <span class="ban-chip">Hora Actual <span id="clock">--:--:--</span></span>
+      </div>
+    </div>
+
+    <div class="row sp header-actions">
+      <nav class="header-nav" aria-label="Vistas principales">
+        <button class="btn tab on" data-v="ger">Resumen gerencia</button>
+        <button class="btn tab" data-v="ope">Resumen por patios</button>
+        <button class="btn tab" data-v="sc">Servicios clave</button>
+      </nav>
+
+      <label class="btn p upload-btn" for="files">
+        Cargar archivos (.xlsx .xls .xlsm)
+      </label>
+      <input type="file" id="files" class="hidden" multiple accept=".xlsx,.xls,.xlsm">
+    </div>
+  </header>
+
+  <main>
+    <!-- =====================================================================
+         ESTADO INICIAL / ZONA DE ARRASTRAR Y SOLTAR ARCHIVOS
+         ===================================================================== -->
+    <section id="empty">
+      <h2 id="emptyT">Cargue los archivos para iniciar</h2>
+      <p id="emptyP">
+        Seleccione o arrastre el <b>Nuevo Generador de Pérdidas</b> (.xlsx, .xls, .xlsm) y la
+        <b>Matriz Esqueleto Operativo</b> (.xlsx, .xls, .xlsm).
+      </p>
+      <label class="btn p" for="files">Seleccionar archivos</label>
+    </section>
+
+    <!-- =====================================================================
+         BARRA DE FILTROS (VISIBLE EN RESUMEN GERENCIA Y RESUMEN POR PATIOS)
+         ===================================================================== -->
+    <section id="filters" class="card hidden">
+      <div class="row sp" style="gap:12px">
+        <div id="pills" class="pills-bar"></div>
+        <div class="row" style="gap:10px">
+          <div class="fld hidden" id="fRutaWrap">
+            <label for="fRuta">Ruta</label>
+            <select id="fRuta">
+              <option value="">Todas</option>
+            </select>
+          </div>
+          <div class="fld">
+            <label for="fVirt">Servicios virtuales</label>
+            <select id="fVirt">
+              <option value="all">Incluir virtuales</option>
+              <option value="excl">Descartar virtuales</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VISTA 1: RESUMEN GERENCIA
+         ===================================================================== -->
+    <div id="v-ger" class="g hidden">
+
+      <!-- Relojes de cumplimiento (5 gauges: Despachos, ICD, Kilómetros, ICK, ICS) -->
+      <section class="g g5">
+        <div class="card">
+          <h3>Despachos ejecutados</h3>
+          <div class="gg">
+            <canvas id="gDesp"></canvas>
+            <div class="gt"><b id="tDesp">0</b><span id="sDesp">de 0 al corte</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>ICD</h3>
+          <div class="gg">
+            <canvas id="gICD"></canvas>
+            <div class="gt"><b id="tICD">0,0%</b><span id="sICD">Crítico —</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Kilómetros realizados</h3>
+          <div class="gg">
+            <canvas id="gKm"></canvas>
+            <div class="gt"><b id="tKm">0</b><span id="sKm">de 0 al corte</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>ICK</h3>
+          <div class="gg">
+            <canvas id="gICK"></canvas>
+            <div class="gt"><b id="tICK">0,0%</b><span id="sICK">Crítico —</span></div>
+          </div>
+        </div>
+
+        <div class="card card-ics">
+          <h3>ICS</h3>
+          <div class="gg">
+            <canvas id="gICS"></canvas>
+            <div class="gt"><b id="tICS">0,0%</b><span id="sICS">Crítico —</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Únicamente 4 tarjetas principales debajo de los relojes -->
+      <section id="kpis" class="g g4"></section>
+
+      <!-- Panel de Seguridad Vial (ISV) — Solo tarjetas, sin tabla ni fórmulas -->
+      <section id="isvPanel" class="card">
+        <div class="row sp" style="margin-bottom:10px">
+          <h3>Índice de Seguridad Vial (ISV)</h3>
+          <span class="pill" id="isvDateBadge">Sin hoja ICD - ICK - ISV</span>
+        </div>
+        <p id="isvEmptyNote" class="mut hidden" style="margin-bottom:10px">
+          Cargue un archivo del Generador que incluya la hoja <b>ICD - ICK - ISV</b> para visualizar los índices de seguridad vial.
+        </p>
+        <div class="isv-wrap">
+          <div class="isv-top">
+            <div class="isv-group isv-group-indices">
+              <div class="isv-group-title" id="isvScoresTitle">Índices ISV por zona</div>
+              <div id="isvScores" class="isv-indices-grid"></div>
+            </div>
+          </div>
+          <div id="isvAccs" class="isv-acc-grid"></div>
+        </div>
+      </section>
+
+      <!-- Barras segmentadas de motivos de pérdida (leyendas solo con títulos + tooltip) -->
+      <section class="g g2">
+        <div class="card">
+          <div class="row sp" style="margin-bottom:8px">
+            <h3>Pérdidas totales por motivo</h3>
+            <span class="pill bg-bad" id="lT">0 viajes · 0,00 kilómetros</span>
+          </div>
+          <div id="segT" class="seg"></div>
+          <div id="legT" class="leg"></div>
+        </div>
+
+        <div class="card">
+          <div class="row sp" style="margin-bottom:8px">
+            <h3>Pérdidas parciales por motivo</h3>
+            <span class="pill bg-wa" id="lP">0 viajes · 0,00 kilómetros</span>
+          </div>
+          <div id="segP" class="seg"></div>
+          <div id="legP" class="leg"></div>
+        </div>
+      </section>
+
+      <!-- Brecha ICS crítico (sin barras de progreso) + Kilómetros por patio -->
+      <section class="g r57">
+        <div class="card">
+          <h3>Despachos y kilómetros faltantes para cumplir ICS Crítico</h3>
+          <div id="patios" style="margin-top:8px"></div>
+        </div>
+
+        <div class="card">
+          <h3>Kilómetros ejecutados y kilómetros perdidos por patio</h3>
+          <div class="ch ch-km" style="margin-top:8px">
+            <canvas id="cKm"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Evolución horaria acumulada -->
+      <section class="card">
+        <h3>¿Cómo evolucionó durante el día?</h3>
+        <div class="ch" style="margin-top:8px">
+          <canvas id="cEvo"></canvas>
+        </div>
+      </section>
+
+      <!-- Top 10 rutas críticas y 10 peores ICS -->
+      <section class="g g2">
+        <div class="card">
+          <h3>Top 10 rutas por kilómetros perdidos</h3>
+          <div class="ch" style="margin-top:8px">
+            <canvas id="cTop"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>10 peores rutas por ICS</h3>
+          <div class="ch" style="margin-top:8px">
+            <canvas id="cLow"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pareto 80/20 de motivos con etiquetas horizontales y scroll móvil -->
+      <section class="card">
+        <h3>Pareto 80/20 de motivos por kilómetros perdidos</h3>
+        <div class="ch-scroll" style="margin-top:8px">
+          <div class="ch">
+            <canvas id="cMot"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Única matriz unificada (totales + parciales, columna PATIO fija, sin subtotales) -->
+      <section class="card">
+        <h3 style="margin-bottom:8px">Desglosado de pérdidas totales y parciales</h3>
+        <div class="mx-wrap">
+          <table id="mxUni"></table>
+        </div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         VISTA 2: RESUMEN POR PATIOS
+         ===================================================================== -->
+    <div id="v-ope" class="g hidden">
+      <!-- Seguimiento por ruta -->
+      <section class="card">
+        <div class="row sp" style="margin-bottom:8px">
+          <h3>Seguimiento por ruta</h3>
+          <span class="pill" id="rCount">0 rutas</span>
+        </div>
+        <div class="sc">
+          <table>
+            <thead id="rHead"></thead>
+            <tbody id="rBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Viajes y kilómetros perdidos por franja horaria -->
+      <section class="card">
+        <h3>Viajes y kilómetros perdidos por franja horaria</h3>
+        <div class="ch" style="margin-top:8px">
+          <canvas id="cFr"></canvas>
+        </div>
+      </section>
+
+      <!-- Motivos más frecuentes (ancho completo, mapa de calor en kilómetros perdidos) -->
+      <section class="card">
+        <h3 style="margin-bottom:8px">Motivos más frecuentes</h3>
+        <div class="sc">
+          <table>
+            <thead>
+              <tr>
+                <th class="l">Motivo</th>
+                <th>Total viajes</th>
+                <th>Totales</th>
+                <th>Parciales</th>
+                <th>Kilómetros perdidos</th>
+                <th>% participación</th>
+              </tr>
+            </thead>
+            <tbody id="motBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Detalle de despachos (siempre únicamente viajes con pérdida, orden ascendente por hora) -->
+      <section class="card">
+        <div class="row sp" style="margin-bottom:8px">
+          <h3>Detalle de despachos</h3>
+          <div class="row">
+            <input type="search" id="dQ" placeholder="Buscar ruta, servicio, móvil, motivo..." style="min-width:220px">
+            <span class="pill" id="dCount">0 viajes</span>
+          </div>
+        </div>
+        <div class="sc">
+          <table>
+            <thead id="dHead"></thead>
+            <tbody id="dBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- =====================================================================
+         VISTA 3: SERVICIOS CLAVE (MATRIZ -> CONSOLIDADO)
+         ===================================================================== -->
+    <div id="v-sc" class="g hidden">
+      <!-- Filtros de Servicios clave -->
+      <section class="card">
+        <div class="row sp" style="gap:12px">
+          <div class="row" style="gap:10px">
+            <div class="fld">
+              <label>Fecha</label>
+              <div id="scFechas" class="pills-bar"></div>
+            </div>
+            <div class="fld">
+              <label for="scPatio">Patio</label>
+              <select id="scPatio"><option value="">Todos</option></select>
+            </div>
+            <div class="fld">
+              <label for="scTipo">Tipo ruta</label>
+              <select id="scTipo"><option value="">Todos</option></select>
+            </div>
+            <div class="fld">
+              <label for="scJor">Jornada</label>
+              <select id="scJor"><option value="">Todas</option></select>
+            </div>
+            <div class="fld">
+              <label for="scRuta">Ruta</label>
+              <select id="scRuta"><option value="">Todas</option></select>
+            </div>
+          </div>
+          <button class="btn" id="scClr">Borrar segmentaciones</button>
+        </div>
+      </section>
+
+      <!-- Tarjetas de resumen de Servicios clave -->
+      <section id="scK" class="g ksc"></section>
+
+      <!-- Tabla de despachos clave (sin columna ID de línea ni ciclo min) -->
+      <section class="card">
+        <div class="row sp" style="margin-bottom:8px">
+          <h3>Programación de despachos clave</h3>
+          <div class="row" style="gap:8px">
+            <div id="scNextBar" class="row"></div>
+            <span class="pill" id="scCount">0 despachos</span>
+          </div>
+        </div>
+        <div class="sc">
+          <table>
+            <thead>
+              <tr>
+                <th class="l">Fecha</th>
+                <th class="l">Ruta</th>
+                <th class="l">Servicio</th>
+                <th>Tabla</th>
+                <th>Operador</th>
+                <th>Salida clave</th>
+                <th>Retorno teórico</th>
+                <th class="l">Tipo ruta</th>
+                <th class="l">Cabecera</th>
+                <th class="l">Patio</th>
+                <th class="l">Estado</th>
+              </tr>
+            </thead>
+            <tbody id="scBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Tooltip flotante para barras de motivos y notificación toast -->
+  <div id="tip" role="tooltip"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       1. ESTADO GLOBAL Y UTILIDADES DE FORMATO Y DOM
+       ===================================================================== */
+    const $ = (id) => document.getElementById(id);
+
+    const S = {
+      view: 'ger',
+      patio: '',
+      ruta: '',
+      trips: [],          // Registros de GENERADOR DE PERDIDAS
+      hasHoraCol: true,   // Indica si el Generador incluyó columna HORA INICIO
+      isv: null,          // Resumen extraído de ICD - ICK - ISV
+      names: new Map(),   // Cruce interno LINEA -> Ruta_Comercial (Consolidado)
+      sc: [],             // Registros de Consolidado para Servicios clave
+      scF: { fecha: '', patio: '', tipo: '', jor: '', ruta: '' },
+      sortR: { k: 'kl', d: -1 },
+      sortD: { k: 'sec', d: 1 }, // Por defecto: Hora inicio ascendente
+      lastCutMin: -1
+    };
+
+    // Instancias activas de Chart.js y caché de filas de tablas ordenables
+    const charts = {};
+    let RROWS = [];
+    let DROWS = [];
+
+    // Formateadores numéricos (es-CO) y escape seguro de HTML
+    const nf0 = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0 });
+    const nf1 = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const nf2 = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const f0 = (n) => (Number.isFinite(Number(n)) ? nf0.format(Number(n)) : '0');
+    const f1 = (n) => (Number.isFinite(Number(n)) ? nf1.format(Number(n)) : '0,0');
+    const f2 = (n) => (Number.isFinite(Number(n)) ? nf2.format(Number(n)) : '0,00');
+    const pct = (n) => `${f1(n)}%`;
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+
+    /** Normaliza encabezados/textos: sin tildes, mayúsculas y espacios colapsados. */
+    function norm(s) {
+      return String(s ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toUpperCase();
+    }
+
+    /** Unifica la llave LINEA (ej. "10465.0", "10.465", "010465" o 10465 -> "10465"). */
+    function cleanKey(v) {
+      if (v === null || v === undefined || v === '') return '';
+      if (typeof v === 'number' && Number.isFinite(v)) return String(Math.round(v));
+      let s = String(v).replace(/[\u200B-\u200D\uFEFF\u00A0]/g, '').trim();
+      if (!s) return '';
+      // Primero quita separadores de miles puros (ej. "10.465" o "10.000") y luego decimales cero (ej. "10465.0")
+      if (/^\d{1,3}([.,]\d{3})+$/.test(s)) s = s.replace(/[.,]/g, '');
+      else if (/^\d+[.,]0+$/.test(s)) s = s.replace(/[.,]0+$/, '');
+      if (/^\d+$/.test(s)) s = s.replace(/^0+(?=\d)/, '');
+      return s.toUpperCase();
+    }
+
+    /** Convierte valores de Excel o cadenas (coma/punto decimal) a número seguro. */
+    function num(v) {
+      if (typeof v === 'number') return Number.isFinite(v) ? v : NaN;
+      if (v === null || v === undefined) return NaN;
+      let s = String(v).trim().replace(/\s/g, '').replace(/%/g, '');
+      if (!s) return NaN;
+      const hasComma = s.includes(',');
+      const hasDot = s.includes('.');
+      if (hasComma && hasDot) {
+        // Determina el separador decimal según cuál aparezca último
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+          s = s.replace(/\./g, '').replace(',', '.');
+        } else {
+          s = s.replace(/,/g, '');
+        }
+      } else if (hasComma) {
+        // Si solo tiene coma, es decimal (ej. 12,34 o 0,30)
+        s = s.replace(',', '.');
+      } else if (hasDot && /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) {
+        // Formato miles puro (ej. 12.345 -> 12345), sin alterar decimales como "0.245"
+        s = s.replace(/\./g, '');
+      }
+      const n = Number(s);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    /** Agrupa una lista en un Map por la clave devuelta por fn. */
+    function groupBy(arr, fn) {
+      const m = new Map();
+      for (const x of arr) {
+        const k = fn(x);
+        if (!m.has(k)) m.set(k, []);
+        m.get(k).push(x);
+      }
+      return m;
+    }
+
+    /** Muestra una notificación flotante temporal (sin alert/confirm). */
+    let toastTimer;
+    function toast(msg, isErr = false) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.toggle('err', isErr);
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), isErr ? 4500 : 2800);
+    }
+
+    /* =====================================================================
+       2. FECHAS, HORAS (COLOMBIA UTC-5) Y REGLAS DE UMBRALES
+       ===================================================================== */
+
+    /** Retorna fecha (YYYY-MM-DD) y segundos transcurridos en Colombia. */
+    function nowCO() {
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'America/Bogota',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hour12: false
+      }).formatToParts(new Date());
+      const get = (t) => (parts.find((p) => p.type === t) || {}).value || '00';
+      const hh = Number(get('hour')) % 24;
+      const mm = Number(get('minute'));
+      const ss = Number(get('second'));
+      return {
+        date: `${get('year')}-${get('month')}-${get('day')}`,
+        sec: hh * 3600 + mm * 60 + ss
+      };
+    }
+
+    /** Convierte fecha de Excel (serial, Date, DD/MM/YYYY o YYYY-MM-DD) a YYYY-MM-DD. */
+    function parseDate(v) {
+      if (v === null || v === undefined || v === '') return '';
+      if (v instanceof Date && !isNaN(v.getTime())) {
+        const y = v.getFullYear();
+        const m = String(v.getMonth() + 1).padStart(2, '0');
+        const d = String(v.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      if (typeof v === 'number' && v > 20000 && v < 80000) {
+        const dObj = new Date(Math.round((v - 25569) * 86400 * 1000));
+        return dObj.toISOString().slice(0, 10);
+      }
+      const s = String(v).trim();
+      let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+      if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+      m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+      if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      return '';
+    }
+
+    /** Convierte hora de Excel (fracción numérica, Date, HH:MM[:SS] o AM/PM) a segundos del día. */
+    function parseTimeSec(v) {
+      if (v === null || v === undefined || v === '') return null;
+      if (v instanceof Date && !isNaN(v.getTime())) {
+        return v.getHours() * 3600 + v.getMinutes() * 60 + v.getSeconds();
+      }
+      if (typeof v === 'number' && Number.isFinite(v)) {
+        if (v < 0) return null;
+        // Horas operativas extendidas (ej. 1.0104 = 24:15:00) se conservan >= 86400 para no envolver a madrugada
+        if (v < 3) return Math.round(v * 86400);
+        // Serial fecha+hora de Excel (ej. 46375.60416): extrae únicamente la parte horaria
+        const frac = v - Math.floor(v);
+        return Math.min(86399, Math.round(frac * 86400));
+      }
+      const s = String(v).trim();
+      const m = s.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (!m) return null;
+      let hh = Number(m[1]);
+      const mm = Number(m[2]);
+      const ss = Number(m[3] || 0);
+      if (hh > 47 || mm > 59 || ss > 59) return null;
+
+      // Soporta formatos de 12 horas en español e inglés (AM/PM, a. m./p. m.)
+      const ampm = s.slice(m.index + m[0].length).match(/^\s*([ap])\.?\s*m\.?(?:$|[^a-zA-Z])/i);
+      if (ampm && hh >= 1 && hh <= 12) {
+        const isPM = ampm[1].toLowerCase() === 'p';
+        if (isPM && hh < 12) hh += 12;
+        else if (!isPM && hh === 12) hh = 0;
+      }
+
+      // Conserva horas >= 24 (ej. 24:30:00) sin envolverlas con % 24
+      return hh * 3600 + mm * 60 + ss;
+    }
+
+    /** Formatea segundos a HH:MM:SS. */
+    function hms(sec) {
+      if (sec === null || sec === undefined || isNaN(sec)) return '—';
+      const s = Math.max(0, Math.round(sec)) % 86400;
+      return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60]
+        .map((x) => String(x).padStart(2, '0')).join(':');
+    }
+
+    const hmsL = (sec) => (sec === null || sec === undefined || isNaN(sec) ? '—' : hms(sec));
+
+    /** Formatea YYYY-MM-DD a DD/MM/YYYY. */
+    function dmy(iso) {
+      if (!iso || iso.length < 10) return '—';
+      return `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+    }
+
+    /** Determina si un patio o componente pertenece a Alimentación o Troncal. */
+    function isAlimTroncal(ctx) {
+      const n = norm(ctx);
+      return n.includes('ALIMENTA') || n.includes('TRONCAL') || n.includes('DUAL');
+    }
+
+    /** Umbrales dinámicos: Alim./Troncal (98% / 94%), Resto (95% / 78%). */
+    function thresholds(ctx) {
+      return isAlimTroncal(ctx) ? { std: 98, crit: 94 } : { std: 95, crit: 78 };
+    }
+
+    /** Define el contexto de umbral para el conjunto filtrado actual. */
+    function ctxThreshold(list, patioSel) {
+      if (patioSel) return patioSel;
+      if (list.length && list.every((t) => isAlimTroncal(t.comp || t.patio))) return 'ALIMENTACION';
+      return 'ZONAL';
+    }
+
+    /** Nivel semafórico para ICD / ICS / ICK. */
+    function lvl(val, ctx) {
+      const th = thresholds(ctx);
+      if (val >= th.std) return 'ok';
+      if (val >= th.crit) return 'wa';
+      return 'bad';
+    }
+
+    /** Nivel semafórico para ISV (escala por 10.000 km igual al Excel). */
+    function lvlISV(val) {
+      if (val <= 0.25) return 'ok';
+      if (val <= 0.50) return 'wa';
+      return 'bad';
+    }
+
+    /** Retorna únicamente el nombre comercial de ruta (sin exponer ID de línea). */
+    function routeLabel(linea, fallback) {
+      return S.names.get(linea) || fallback || 'Sin nombre';
+    }
+
+    /* =====================================================================
+       3. LECTURA DE ARCHIVOS EXCEL (.XLSX, .XLS, .XLSM)
+       ===================================================================== */
+
+    /** Busca el índice de la primera columna que cumpla el predicado. */
+    function findCol(headers, pred) {
+      return headers.findIndex((h) => pred(norm(h)));
+    }
+
+    /** Localiza la columna de ID de línea tolerando variantes de encabezado. */
+    function findLineaCol(headers) {
+      let idx = findCol(headers, (h) => (
+        h === 'LINEA' || h === 'NRO LINEA' || h === 'NO LINEA' ||
+        h === 'N LINEA' || h === 'NUMERO LINEA' || h === 'NUMERO DE LINEA'
+      ));
+      if (idx < 0) {
+        idx = findCol(headers, (h) => (
+          h === 'ID LINEA' || h === 'ID_LINEA' || h === 'COD LINEA' ||
+          h === 'CODIGO LINEA' || h === 'COD_LINEA'
+        ));
+      }
+      if (idx < 0) idx = findCol(headers, (h) => h.includes('LINEA'));
+      return idx;
+    }
+
+    /** Lee la hoja GENERADOR DE PERDIDAS como fuente única de cumplimiento y pérdidas. */
+    function parseGen(wb) {
+      const shName = wb.SheetNames.find((n) => {
+        const nn = norm(n);
+        return nn.includes('GENERADOR') && nn.includes('PERDIDA');
+      });
+      if (!shName) return null;
+
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[shName], { header: 1, defval: '', raw: true });
+      if (!rows.length) return { rows: [], hasHoraCol: false };
+
+      // Localiza la fila de encabezados buscando LINEA + KM PROGRAMADOS
+      let hIdx = rows.findIndex((r) => {
+        const nr = r.map(norm);
+        return nr.some((c) => c.includes('LINEA')) && nr.some((c) => c.includes('KM PROGRAMAD'));
+      });
+      if (hIdx < 0) hIdx = 0;
+
+      const H = rows[hIdx];
+      const cLinea = findLineaCol(H);
+      const cFecha = findCol(H, (h) => h === 'FECHA');
+      const cPatio = findCol(H, (h) => h === 'PATIO');
+      const cRuta = findCol(H, (h) => h === 'RUTA');
+      const cServ = findCol(H, (h) => h === 'SERVICIO');
+      const cleanHdr = (h) => h.replace(/[_.-]+/g, ' ').replace(/\s+/g, ' ').trim();
+      let cHora = findCol(H, (h) => cleanHdr(h) === 'HORA INICIO');
+      if (cHora < 0) cHora = findCol(H, (h) => cleanHdr(h) === 'HORA DE INICIO');
+      if (cHora < 0) cHora = findCol(H, (h) => cleanHdr(h) === 'HORA INICIO PROGRAMADA' || cleanHdr(h) === 'HORA INICIO PROG');
+      if (cHora < 0) cHora = findCol(H, (h) => {
+        const c = cleanHdr(h);
+        return (c.includes('HORA INICIO') || c.includes('HORA DE INICIO')) && !c.includes('REAL');
+      });
+      if (cHora < 0) cHora = findCol(H, (h) => {
+        const c = cleanHdr(h);
+        return ((c.includes('HORA') && c.includes('INIC')) || /\bH\s*INIC/.test(c)) && !c.includes('REAL');
+      });
+      if (cHora < 0) cHora = findCol(H, (h) => {
+        const c = cleanHdr(h);
+        return c.includes('HORA INICIO') || (c.includes('HORA') && c.includes('INIC'));
+      });
+      const cOp = findCol(H, (h) => h.includes('CODIGO OPERADOR') || h === 'OPERADOR');
+      const cMovil = findCol(H, (h) => h === 'MOVIL');
+      const cSe = findCol(H, (h) => h.includes('SE REALIZO'));
+      const cMot = findCol(H, (h) => h.includes('MOTIVO PERDIDA'));
+      const cCausa = findCol(H, (h) => h.includes('CAUSA RAIZ'));
+      const cKP = findCol(H, (h) => h.includes('KM PROGRAMAD'));
+      const cKE = findCol(H, (h) => h.includes('KM EJECUTAD'));
+      const cKL = findCol(H, (h) => h.includes('KM PERDID'));
+      const cComp = findCol(H, (h) => h.includes('COMPONENTE'));
+
+      const out = [];
+      for (let i = hIdx + 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || !r.length) continue;
+
+        const kp = cKP >= 0 ? num(r[cKP]) : NaN;
+        if (!Number.isFinite(kp) || kp <= 0) continue;
+
+        const linea = cLinea >= 0 ? cleanKey(r[cLinea]) : '';
+        const patio = cPatio >= 0 ? String(r[cPatio] || '').trim() : '';
+        if (!linea && !patio) continue;
+
+        const keRaw = cKE >= 0 ? num(r[cKE]) : NaN;
+        const ke = Number.isFinite(keRaw) && keRaw > 0 ? keRaw : 0;
+        const klRaw = cKL >= 0 ? num(r[cKL]) : NaN;
+        const kl = Number.isFinite(klRaw) ? Math.max(0, klRaw) : Math.max(0, kp - ke);
+
+        const se = cSe >= 0 ? norm(r[cSe]) : '';
+        const motRaw = cMot >= 0 ? String(r[cMot] || '').trim() : '';
+        const mot = norm(motRaw);
+
+        // Clasificación exacta: CONTINUA queda como OK (sin pérdida de km); NO -> TOTAL; PARCIAL -> PARCIAL
+        let tipo = 'OK';
+        if (se === 'CONTINUA') {
+          tipo = 'OK';
+        } else if (se === 'NO' || (ke === 0 && kl > 0)) {
+          tipo = 'TOTAL';
+        } else if (se === 'PARCIAL' || (ke > 0 && kl > 0)) {
+          tipo = 'PARCIAL';
+        }
+
+        const opRaw = cOp >= 0 ? String(r[cOp] || '').trim() : '';
+        const secRaw = cHora >= 0 ? parseTimeSec(r[cHora]) : null;
+
+        out.push({
+          linea,
+          fecha: cFecha >= 0 ? parseDate(r[cFecha]) : '',
+          patio: patio || 'Sin patio',
+          rutaG: cRuta >= 0 ? String(r[cRuta] || '').trim() : '',
+          serv: cServ >= 0 ? String(r[cServ] || '').trim() : '',
+          sec: secRaw !== null ? secRaw : 0,
+          hasSec: secRaw !== null,
+          op: opRaw,
+          // Identificación exclusiva por CODIGO OPERADOR conteniendo "VIRTUAL"
+          isVirtual: norm(opRaw).includes('VIRTUAL'),
+          movil: cMovil >= 0 ? String(r[cMovil] || '').trim() : '',
+          se,
+          mot: mot || (tipo === 'OK' ? '' : 'SIN MOTIVO'),
+          causa: cCausa >= 0 ? String(r[cCausa] || '').trim() : '',
+          kp,
+          ke,
+          kl,
+          tipo,
+          comp: cComp >= 0 ? String(r[cComp] || '').trim() : ''
+        });
+      }
+      return { rows: out, hasHoraCol: cHora >= 0 };
+    }
+
+    /** Lee la sección ISV de la hoja ICD - ICK - ISV del mismo libro del Generador. */
+    function parseISV(wb) {
+      const shName = wb.SheetNames.find((n) => norm(n).includes('ISV'));
+      if (!shName) return null;
+
+      const ws = wb.Sheets[shName];
+      const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true, range });
+      if (!rows.length) return null;
+
+      // Localiza la fila título ISV para extraer fecha de corte si existe
+      let fechaLabel = '';
+      let startRow = 0;
+      for (let i = 0; i < rows.length; i++) {
+        const nr = rows[i].map(norm);
+        if (nr.includes('ISV')) {
+          startRow = i;
+          const dateCell = rows[i].find((c, idx) => {
+            if (idx === nr.indexOf('ISV')) return false;
+            const s = String(c || '').trim();
+            return s.length > 4 && (/\d{4}/.test(s) || (typeof c === 'number' && c > 20000));
+          });
+          if (dateCell !== undefined) {
+            const iso = parseDate(dateCell);
+            fechaLabel = iso ? dmy(iso) : String(dateCell).trim();
+          }
+          break;
+        }
+      }
+
+      // Detecta TODOS los bloques Patio | Simples | Lesionados | Fatalidad en una fila
+      // (soporta tablas apiladas verticalmente y lado a lado, aislando las columnas de cada bloque)
+      const findBlocks = (nr) => {
+        const patCols = [];
+        for (let c = 0; c < nr.length; c++) {
+          if (nr[c] === 'PATIO') patCols.push(c);
+        }
+        const blocks = [];
+        for (let idx = 0; idx < patCols.length; idx++) {
+          const start = patCols[idx];
+          const end = idx + 1 < patCols.length ? patCols[idx + 1] : nr.length;
+          const findIn = (pred) => {
+            for (let c = start; c < end; c++) {
+              if (pred(nr[c])) return c;
+            }
+            return -1;
+          };
+          const iSim = findIn((c) => c.includes('SIMPLE'));
+          const iLes = findIn((c) => c.includes('LESION'));
+          const iFat = findIn((c) => c.includes('FATAL'));
+          if (iSim < 0 || iLes < 0 || iFat < 0) continue;
+
+          let iPct = findIn((c) => (
+            (c.includes('POR') && c.includes('PATIO')) ||
+            (c.includes('%') && c.includes('PATIO')) ||
+            c.includes('PARTICIPACION')
+          ));
+          if (iPct < 0) {
+            iPct = findIn((c) => (
+              (c === '%' || c.startsWith('% ') || c.endsWith(' %')) &&
+              !c.includes('ICD') && !c.includes('ICK') && !c.includes('ICS') && !c.includes('CUMPL')
+            ));
+          }
+          // Prioriza kilómetros ejecutados; si la cabecera varía, usa columna de km sin prog/perd
+          let iKm = findIn((c) => (c.includes('KILOMETRO') || c.includes('KM')) && c.includes('EJEC'));
+          if (iKm < 0) {
+            iKm = findIn((c) => (c.includes('KILOMETRO') || c.includes('KM')) && !c.includes('PROG') && !c.includes('PERD'));
+          }
+          const iPts = findIn((c) => c.includes('PUNTAJE'));
+          let iIsv = findIn((c) => c.includes('ISV OBT'));
+          if (iIsv < 0) {
+            iIsv = findIn((c) => c.includes('ISV') && !c.includes('META') && !c.includes('OBJ') && !c.includes('POR') && !c.includes('%'));
+          }
+          const iTot = findIn((c) => c === 'TOTAL' || (c.includes('TOTAL') && c.includes('ACC')));
+
+          blocks.push({
+            pat: start,
+            end,
+            compCol: findIn((c) => c.includes('COMPONENTE')),
+            zonaCol: findIn((c) => c.includes('ZONA')),
+            sim: iSim,
+            les: iLes,
+            fat: iFat,
+            tot: iTot,
+            pct: iPct,
+            km: iKm,
+            pts: iPts,
+            isv: iIsv,
+            currentComp: '',
+            currentZona: '',
+            pendingZoneRows: []
+          });
+        }
+        return blocks;
+      };
+
+      // Lee un número de celda ignorando errores de Excel (#DIV/0!, #N/A, #VALUE!, etc.)
+      const readCellNum = (rowIdx, colIdx, rawVal) => {
+        if (colIdx < 0 || rawVal === '' || rawVal === null || rawVal === undefined) return NaN;
+        const addr = XLSX.utils.encode_cell({ r: range.s.r + rowIdx, c: range.s.c + colIdx });
+        const cell = ws[addr];
+        if (cell && cell.t === 'e') return NaN;
+        if (typeof rawVal === 'string' && rawVal.trim().startsWith('#')) return NaN;
+        return num(rawVal);
+      };
+
+      // Interpreta porcentajes de Excel (decimales 0..1 con formato % o cadenas "XX,X%")
+      const readPct = (rowIdx, colIdx, rawVal) => {
+        if (colIdx < 0 || rawVal === '' || rawVal === null || rawVal === undefined) return null;
+        const addr = XLSX.utils.encode_cell({ r: range.s.r + rowIdx, c: range.s.c + colIdx });
+        const cell = ws[addr];
+        if (cell && cell.t === 'e') return null;
+        if (typeof rawVal === 'string') {
+          if (rawVal.trim().startsWith('#')) return null;
+          const n = num(rawVal);
+          if (!Number.isFinite(n)) return null;
+          return rawVal.includes('%') ? n : (n > 0 && n <= 1 ? n * 100 : n);
+        }
+        if (typeof rawVal === 'number' && Number.isFinite(rawVal)) {
+          const isPctFmt = cell && (String(cell.z || '').includes('%') || String(cell.w || '').includes('%'));
+          return isPctFmt ? rawVal * 100 : (rawVal > 0 && rawVal <= 1 ? rawVal * 100 : rawVal);
+        }
+        return null;
+      };
+
+      // Lee una fila priorizando Puntaje Obt. e ISV OBT del Excel; si faltan o fallan, aplica la fórmula base
+      const readRow = (r, rowIdx, b) => {
+        const simRaw = readCellNum(rowIdx, b.sim, r[b.sim]);
+        const lesRaw = readCellNum(rowIdx, b.les, r[b.les]);
+        const fatRaw = readCellNum(rowIdx, b.fat, r[b.fat]);
+        const simples = Math.max(0, Math.round(Number.isFinite(simRaw) ? simRaw : 0));
+        const lesionados = Math.max(0, Math.round(Number.isFinite(lesRaw) ? lesRaw : 0));
+        const fatalidad = Math.max(0, Math.round(Number.isFinite(fatRaw) ? fatRaw : 0));
+        const totalAcc = simples + lesionados + fatalidad;
+
+        const kmRaw = readCellNum(rowIdx, b.km, r[b.km]);
+        const km = Number.isFinite(kmRaw) && kmRaw > 0 ? kmRaw : 0;
+
+        const ptsCalc = simples * 1 + lesionados * 3 + fatalidad * 18;
+        const excelPts = readCellNum(rowIdx, b.pts, r[b.pts]);
+        const hasExcelPts = Number.isFinite(excelPts) && excelPts >= 0 && !(excelPts === 0 && totalAcc > 0);
+        const puntaje = hasExcelPts ? excelPts : ptsCalc;
+
+        const isvCalc = km > 0 ? (puntaje / km) * 10000 : 0;
+        const excelIsv = readCellNum(rowIdx, b.isv, r[b.isv]);
+        const hasExcelIsv = Number.isFinite(excelIsv) && excelIsv >= 0 && !(excelIsv === 0 && puntaje > 0 && km > 0);
+        const isv = hasExcelIsv ? excelIsv : isvCalc;
+        const hasIsv = hasExcelIsv || km > 0 || puntaje === 0;
+
+        const pctPatio = readPct(rowIdx, b.pct, b.pct >= 0 ? r[b.pct] : null);
+        return { simples, lesionados, fatalidad, totalAcc, km, puntaje, isv, hasIsv, pctPatio };
+      };
+
+      const pickTotal = (prev, next) => {
+        if (!prev) return next;
+        if (next.km > prev.km) return next;
+        if (next.km === prev.km && next.totalAcc >= prev.totalAcc) return next;
+        return prev;
+      };
+
+      const detectComp = (txt) => {
+        const n = norm(txt);
+        if (!n) return '';
+        if (n.includes('ALIMENTA')) return 'ALIMENTACION';
+        if (n.includes('TRONCAL')) return 'TRONCAL';
+        if (n.includes('DUAL')) return 'DUAL';
+        if (n.includes('ZONAL')) return 'ZONAL';
+        return '';
+      };
+
+      const detectZona = (txt) => {
+        const n = norm(txt);
+        if (!n) return '';
+        if (n.includes('KENNEDY')) return 'KENNEDY';
+        if (n.includes('SUBA')) return 'SUBA';
+        return '';
+      };
+
+      const skipExact = /^(PATIO|COMPONENTE|ZONA|ZONAL|ALIMENTACION|TRONCAL|DUAL|KENNEDY|SUBA|SUBA ORIENTAL|ISV|ICD|ICK|GENERAL)$/;
+      const skipPrefix = /^(TOTAL|SUBTOTAL|PROMEDIO|META\b|OBSERVACION|NOTA\b|FUENTE\b)/;
+
+      let kennedy = null;
+      let suba = null;
+      let masivo = null;
+      const patios = [];
+      let activeBlocks = [];
+
+      // Recorre toda la hoja sin detenerse en TOTAL MASIVO CAPITAL para no omitir bloques como ALIMENTACION/TRONCAL
+      for (let i = startRow; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || !r.length) continue;
+
+        const nr = r.map(norm);
+        const newBlocks = findBlocks(nr);
+        if (newBlocks.length) {
+          // Hereda COMPONENTE y ZONA desde la fila banner inmediatamente superior (ej. COMPONENTE | ALIMENTACION | KENNEDY)
+          if (i > 0 && rows[i - 1]) {
+            const prevR = rows[i - 1];
+            newBlocks.forEach((b) => {
+              const scanStart = newBlocks.length === 1 ? 0 : b.pat;
+              const scanEnd = Math.min(prevR.length, b.end);
+              for (let cIdx = scanStart; cIdx < scanEnd; cIdx++) {
+                const txt = norm(prevR[cIdx]);
+                if (!txt || txt.startsWith('TOTAL')) continue;
+                const c = detectComp(txt);
+                const z = detectZona(txt);
+                if (c) b.currentComp = c;
+                if (z) b.currentZona = z;
+              }
+            });
+          }
+          activeBlocks = newBlocks;
+          continue;
+        }
+
+        // Cierra bloques activos si empieza una tabla distinta (ej. ICD/ICK) sin columnas de accidentalidad
+        const hasPatioHdr = nr.some((c) => c === 'PATIO');
+        const hasNonISVHdr = nr.some((c) => c === 'ICD' || c === 'ICK' || c === 'ICS' || c.includes('VIAJES') || c.includes('DESPACHOS'));
+        if (hasPatioHdr && hasNonISVHdr) {
+          activeBlocks = [];
+          continue;
+        }
+
+        if (!activeBlocks.length) continue;
+
+        for (const b of activeBlocks) {
+          const rawPat = String(r[b.pat] ?? '').trim();
+          let label = norm(rawPat).replace(/:+$/, '').trim();
+          if (!label && activeBlocks.length === 1 && b.pat > 0) {
+            const leftTxt = r.slice(0, b.pat).map((c) => String(c || '').trim()).filter(Boolean).join(' ');
+            label = norm(leftTxt).replace(/:+$/, '').trim();
+          }
+          if (!label) continue;
+
+          // Totales principales por zona y consolidado Masivo Capital (sin cortar bloques posteriores)
+          if (label === 'TOTAL KENNEDY') {
+            kennedy = pickTotal(kennedy, readRow(r, i, b));
+            b.pendingZoneRows.forEach((p) => { if (!p.zona) p.zona = 'KENNEDY'; });
+            b.pendingZoneRows = [];
+            b.currentComp = '';
+            b.currentZona = '';
+            continue;
+          }
+          if (label === 'TOTAL SUBA' || label === 'TOTAL SUBA ORIENTAL') {
+            suba = pickTotal(suba, readRow(r, i, b));
+            b.pendingZoneRows.forEach((p) => { if (!p.zona) p.zona = 'SUBA'; });
+            b.pendingZoneRows = [];
+            b.currentComp = '';
+            b.currentZona = '';
+            continue;
+          }
+          if (label === 'TOTAL MASIVO CAPITAL') {
+            masivo = pickTotal(masivo, readRow(r, i, b));
+            b.currentComp = '';
+            b.currentZona = '';
+            continue;
+          }
+
+          // Actualiza contexto si existen columnas explícitas de componente o zona dentro del bloque
+          if (b.compCol >= 0) {
+            const c = detectComp(r[b.compCol]);
+            if (c) b.currentComp = c;
+          }
+          if (b.zonaCol >= 0) {
+            const z = detectZona(r[b.zonaCol]);
+            if (z) b.currentZona = z;
+          }
+
+          const hasVal = (idx) => idx >= 0 && Number.isFinite(readCellNum(i, idx, r[idx]));
+          const hasAnyNum = hasVal(b.sim) || hasVal(b.les) || hasVal(b.fat) || hasVal(b.tot) || hasVal(b.km) || hasVal(b.isv);
+
+          // Omite subtotales y encabezados de sección, actualizando componente/zona en el rango del bloque
+          if (!hasAnyNum || skipExact.test(label) || skipPrefix.test(label)) {
+            if (!skipPrefix.test(label)) {
+              const scanStart = activeBlocks.length === 1 ? 0 : b.pat;
+              const scanEnd = Math.min(r.length, b.end);
+              for (let cIdx = scanStart; cIdx < scanEnd; cIdx++) {
+                const txt = norm(r[cIdx]);
+                if (!txt || txt.startsWith('TOTAL')) continue;
+                const c = detectComp(txt);
+                const z = detectZona(txt);
+                if (c) b.currentComp = c;
+                if (z) b.currentZona = z;
+              }
+            } else {
+              b.currentComp = '';
+            }
+            continue;
+          }
+
+          if (!rawPat) continue;
+
+          const rec = readRow(r, i, b);
+          const key = patioKey(rawPat);
+          if (!key) continue;
+
+          const patHasComp = /\b(ALIMENTACION|TRONCAL|ZONAL|DUAL)\b/.test(key);
+          const compEff = patHasComp ? '' : b.currentComp;
+          const fullKey = compEff ? patioKey(`${key} ${compEff}`) : key;
+
+          const entry = {
+            rawName: rawPat,
+            key,
+            fullKey,
+            tok: patioTokens(key),
+            fullTok: patioTokens(fullKey),
+            comp: patHasComp ? detectComp(key) : compEff,
+            zona: b.currentZona,
+            ...rec
+          };
+
+          // Evita duplicar filas si el mismo patio reaparece en otra sección de resumen
+          const dupIdx = patios.findIndex((p) => p.fullKey === entry.fullKey);
+          if (dupIdx >= 0) {
+            const prev = patios[dupIdx];
+            const replace = (prev.km === 0 && entry.km > 0) ||
+              (prev.km === entry.km && prev.totalAcc === 0 && entry.totalAcc > 0) ||
+              (!prev.hasIsv && entry.hasIsv);
+            if (replace) {
+              patios[dupIdx] = { ...entry, zona: entry.zona || prev.zona };
+            }
+            continue;
+          }
+
+          patios.push(entry);
+          b.pendingZoneRows.push(entry);
+        }
+      }
+
+      // Completa zona faltante si la hoja no incluyó filas TOTAL KENNEDY / TOTAL SUBA explícitas
+      for (const p of patios) {
+        if (!p.zona) {
+          if (p.key.includes('SUBA')) p.zona = 'SUBA';
+          else if (/BRASIL|BERNARDINO|TIERRA BUENA/.test(p.key)) p.zona = 'KENNEDY';
+        }
+      }
+
+      if (!masivo && !kennedy && !suba && !patios.length) return null;
+
+      const emptyRec = { simples: 0, lesionados: 0, fatalidad: 0, totalAcc: 0, km: 0, puntaje: 0, isv: 0, hasIsv: true, pctPatio: null };
+      if (!masivo) {
+        const src = (kennedy && suba) ? [kennedy, suba] : patios;
+        const simples = src.reduce((s, x) => s + x.simples, 0);
+        const lesionados = src.reduce((s, x) => s + x.lesionados, 0);
+        const fatalidad = src.reduce((s, x) => s + x.fatalidad, 0);
+        const km = src.reduce((s, x) => s + x.km, 0);
+        const puntaje = src.reduce((s, x) => s + x.puntaje, 0);
+        const isv = km > 0 ? (puntaje / km) * 10000 : 0;
+        const hasIsv = km > 0 || puntaje === 0;
+        masivo = { simples, lesionados, fatalidad, totalAcc: simples + lesionados + fatalidad, km, puntaje, isv, hasIsv, pctPatio: null };
+      }
+
+      // Detecta si la columna % Por patio suma ~100% en Masivo Capital, por zona o por componente
+      const withPct = patios.filter((p) => p.pctPatio !== null);
+      let pctScope = 'excel';
+      if (withPct.length) {
+        const sumAll = withPct.reduce((s, p) => s + p.pctPatio, 0);
+        const kenPct = withPct.filter((p) => p.zona === 'KENNEDY');
+        const subPct = withPct.filter((p) => p.zona === 'SUBA');
+        const sumKen = kenPct.reduce((s, p) => s + p.pctPatio, 0);
+        const sumSub = subPct.reduce((s, p) => s + p.pctPatio, 0);
+        if (Math.abs(sumAll - 100) <= 2.5) {
+          pctScope = 'masivo';
+        } else if ((kenPct.length && Math.abs(sumKen - 100) <= 2.5) || (subPct.length && Math.abs(sumSub - 100) <= 2.5)) {
+          pctScope = 'zona';
+        } else {
+          const byComp = groupBy(withPct.filter((p) => p.comp), (p) => p.comp);
+          if ([...byComp.values()].some((arr) => Math.abs(arr.reduce((s, p) => s + p.pctPatio, 0) - 100) <= 2.5)) {
+            pctScope = 'comp';
+          }
+        }
+      }
+
+      return {
+        sheet: shName,
+        fechaLabel,
+        kennedy: kennedy || emptyRec,
+        suba: suba || emptyRec,
+        masivo: masivo || emptyRec,
+        patios,
+        pctScope
+      };
+    }
+
+    /** Lee la hoja Consolidado de Matriz Esqueleto Operativo (cruce LINEA -> Ruta y Servicios clave). */
+    function parseMatriz(wb) {
+      // Prioriza coincidencia exacta "CONSOLIDADO" y excluye hojas del Generador (ej. "CONSOLIDADO VIAJES Y KM PROGRA")
+      const candidates = [];
+      const exact = wb.SheetNames.find((n) => norm(n) === 'CONSOLIDADO');
+      if (exact) candidates.push(exact);
+      wb.SheetNames.forEach((n) => {
+        const nn = norm(n);
+        if (n !== exact && nn.includes('CONSOLIDADO') && !/VIAJE|PROGRA|\bKM\b/.test(nn)) {
+          candidates.push(n);
+        }
+      });
+
+      let shName = null;
+      let rows = null;
+      let hIdx = -1;
+
+      for (const name of candidates) {
+        const data = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '', raw: true });
+        if (!data.length) continue;
+        const limit = Math.min(data.length, 20);
+        let found = -1;
+        for (let i = 0; i < limit; i++) {
+          const nr = (data[i] || []).map(norm);
+          const hasMatSig = nr.some((c) => (
+            c.includes('RUTA_COMERCIAL') || c.includes('RUTA COMERCIAL') ||
+            c.includes('SERVICIO VEHICULO') || c.includes('SERVICIO_VEHICULO') ||
+            c.includes('SALIDA DESPACHO') || c.includes('SALIDA_DESPACHO') ||
+            c.includes('PATIO_CALCULADO') || c.includes('PATIO CALCULADO')
+          ));
+          if (hasMatSig) {
+            found = i;
+            break;
+          }
+        }
+        if (found >= 0) {
+          shName = name;
+          rows = data;
+          hIdx = found;
+          break;
+        }
+      }
+
+      if (!shName || !rows || hIdx < 0) return null;
+
+      const H = rows[hIdx];
+      const cFecha = findCol(H, (h) => h === 'FECHA');
+      const cPatio = findCol(H, (h) => h.includes('PATIO_CALCULADO') || h.includes('PATIO CALCULADO') || h.includes('PATIO'));
+      const cRutaCom = findCol(H, (h) => h.includes('RUTA_COMERCIAL') || h.includes('RUTA COMERCIAL'));
+      const cServ = findCol(H, (h) => h.includes('SERVICIO VEHICULO') || h.includes('SERVICIO_VEHICULO') || h === 'SERVICIO');
+      const cSa = findCol(H, (h) => h.includes('SALIDA DESPACHO') || h.includes('SALIDA_DESPACHO'));
+      const cRe = findCol(H, (h) => h.includes('HORA_RETORNO') || h.includes('HORA RETORNO') || h.includes('RETORNO'));
+      const cCiclo = findCol(H, (h) => h.includes('CICLO_MINUTOS') || h.includes('CICLO MINUTOS') || h.includes('CICLO'));
+      const cTipo = findCol(H, (h) => h.includes('TIPO_RUTA') || h.includes('TIPO RUTA'));
+      const cTabla = findCol(H, (h) => h.includes('ASIGNACION') || h === 'TABLA');
+      const cOp = findCol(H, (h) => h.includes('CODIGO DE CONDUCTOR') || h.includes('CODIGO CONDUCTOR') || h === 'OPERADOR');
+      const cLinea = findLineaCol(H);
+      const cCab = findCol(H, (h) => h.includes('CABECERA'));
+
+      const names = new Map();
+      const sc = [];
+
+      for (let i = hIdx + 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || !r.length) continue;
+
+        const linea = cLinea >= 0 ? cleanKey(r[cLinea]) : '';
+        const ruta = cRutaCom >= 0 ? String(r[cRutaCom] || '').trim() : '';
+        if (linea && ruta && !names.has(linea)) names.set(linea, ruta);
+
+        const sa = cSa >= 0 ? parseTimeSec(r[cSa]) : null;
+        if (sa === null && !ruta) continue;
+
+        const re = cRe >= 0 ? parseTimeSec(r[cRe]) : null;
+        const jor = sa === null ? '' : sa < 43200 ? 'AM' : sa < 64800 ? 'PM' : 'NOCHE';
+
+        sc.push({
+          fecha: cFecha >= 0 ? parseDate(r[cFecha]) : '',
+          patio: cPatio >= 0 ? String(r[cPatio] || '').trim() : '',
+          ruta: ruta || '—',
+          linea,
+          serv: cServ >= 0 ? String(r[cServ] || '').trim() : '',
+          tabla: cTabla >= 0 ? String(r[cTabla] || '').trim() : '',
+          op: cOp >= 0 ? String(r[cOp] || '').trim() : '',
+          sa: sa !== null ? sa : 0,
+          re,
+          ciclo: cCiclo >= 0 ? num(r[cCiclo]) : NaN,
+          tipo: cTipo >= 0 ? norm(r[cTipo]) : '',
+          jor,
+          cab: cCab >= 0 ? String(r[cCab] || '').trim() : ''
+        });
+      }
+
+      if (!names.size && !sc.length) return null;
+      return { names, sc };
+    }
+
+    /** Llena los filtros desplegables fijos de Servicios clave. */
+    function populateSCFilters() {
+      const fill = (id, vals, defLbl) => {
+        const cur = $(id).value;
+        $(id).innerHTML = `<option value="">${defLbl}</option>` +
+          vals.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+        $(id).value = vals.includes(cur) ? cur : '';
+      };
+      fill('scPatio', [...new Set(S.sc.map((r) => r.patio).filter(Boolean))].sort(), 'Todos');
+      fill('scTipo', [...new Set(S.sc.map((r) => r.tipo).filter(Boolean))].sort(), 'Todos');
+      fill('scJor', ['AM', 'PM', 'NOCHE'].filter((j) => S.sc.some((r) => r.jor === j)), 'Todas');
+    }
+
+    /** Procesa uno o varios archivos .xlsx / .xls / .xlsm cargados por selector o arrastre. */
+    async function handleFiles(fileList) {
+      if (typeof XLSX === 'undefined') {
+        toast('No se pudo cargar la librería SheetJS. Verifique su conexión.', true);
+        return;
+      }
+      const files = [...fileList].filter((f) => /\.(xlsx|xls|xlsm)$/i.test(f.name));
+      if (!files.length) {
+        toast('Seleccione archivos válidos (.xlsx, .xls o .xlsm).', true);
+        return;
+      }
+
+      let gotGen = false;
+      let gotMat = false;
+      let gotISV = false;
+
+      for (const file of files) {
+        try {
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(buf, { type: 'array', cellDates: false });
+
+          const gen = parseGen(wb);
+          if (gen !== null) {
+            S.trips = gen.rows;
+            S.hasHoraCol = gen.hasHoraCol;
+            S.patio = '';
+            S.ruta = '';
+            // Limpia ISV previo para evitar datos obsoletos si el nuevo libro no trae esa hoja
+            S.isv = parseISV(wb);
+            gotGen = true;
+            if (S.isv) gotISV = true;
+          }
+
+          const mat = parseMatriz(wb);
+          if (mat !== null) {
+            S.names = mat.names;
+            S.sc = mat.sc;
+            S.scF = { fecha: '', patio: '', tipo: '', jor: '', ruta: '' };
+            $('scRuta').dataset.sig = '';
+            populateSCFilters();
+            gotMat = true;
+          }
+        } catch (err) {
+          console.error(err);
+          toast(`Error al leer "${file.name}".`, true);
+          return;
+        }
+      }
+
+      if (!gotGen && !gotMat) {
+        toast('No se encontraron las hojas "GENERADOR DE PERDIDAS" ni "Consolidado".', true);
+        return;
+      }
+
+      const parts = [];
+      if (gotGen) parts.push(`Generador: ${f0(S.trips.length)} viajes`);
+      if (gotISV) parts.push('ISV actualizado');
+      if (gotMat) parts.push(`Matriz: ${f0(S.names.size)} rutas`);
+      if (gotGen && !S.hasHoraCol) {
+        toast('Advertencia: no se encontró la columna "HORA INICIO" en el Generador.', true);
+      } else if (gotGen && S.trips.length > 0 && S.trips.every((t) => !t.hasSec)) {
+        toast('Advertencia: no se pudieron leer horas válidas en "HORA INICIO".', true);
+      } else {
+        toast(parts.join(' · '));
+      }
+      render();
+    }
+
+    /* =====================================================================
+       4. FILTRADO EN TIEMPO REAL, AGREGACIÓN Y DESPEJE EXACTO DEL ICS
+       ===================================================================== */
+
+    /** Retorna únicamente los viajes cuya HORA INICIO es estrictamente menor a la hora actual en Colombia. */
+    function inTimeCutoff(t, now) {
+      if (!t.hasSec) return !S.hasHoraCol;
+      return t.sec < now.sec;
+    }
+
+    /** Aplica el filtro de servicios virtuales según CODIGO OPERADOR. */
+    function passVirtual(t) {
+      return $('fVirt').value === 'excl' ? !t.isVirtual : true;
+    }
+
+    /** Calcula el subconjunto del día al corte y el filtrado activo. */
+    function compute() {
+      const now = nowCO();
+      const day = S.trips.filter((t) => passVirtual(t));
+      const cut = day.filter((t) => inTimeCutoff(t, now));
+
+      let a = cut;
+      if (S.patio) a = a.filter((t) => t.patio === S.patio);
+      if (S.view === 'ope' && S.ruta) {
+        a = a.filter((t) => routeLabel(t.linea, t.rutaG) === S.ruta);
+      }
+      return { now, day, a };
+    }
+
+    /** Renderiza las pastillas de patios y el desplegable de Ruta (solo en Resumen por patios). */
+    function renderPills() {
+      const patios = [...new Set(S.trips.map((t) => t.patio).filter(Boolean))].sort();
+      if (S.patio && !patios.includes(S.patio)) S.patio = '';
+
+      $('pills').innerHTML = ['', ...patios].map((p) =>
+        `<button class="btn ${S.patio === p ? 'on' : ''}" data-p="${esc(p)}">${p ? esc(p) : 'Todos los patios'}</button>`
+      ).join('');
+      $('pills').querySelectorAll('button').forEach((btn) => {
+        btn.onclick = () => {
+          S.patio = btn.dataset.p;
+          S.ruta = '';
+          render();
+        };
+      });
+
+      const showRuta = S.view === 'ope';
+      $('fRutaWrap').classList.toggle('hidden', !showRuta);
+      $('fRuta').disabled = !showRuta;
+      if (showRuta) {
+        const now = nowCO();
+        const scope = S.trips.filter((t) =>
+          passVirtual(t) && inTimeCutoff(t, now) && (!S.patio || t.patio === S.patio)
+        );
+        const rutas = [...new Set(scope.map((t) => routeLabel(t.linea, t.rutaG)).filter(Boolean))]
+          .sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+        if (S.ruta && !rutas.includes(S.ruta)) S.ruta = '';
+
+        const sig = JSON.stringify(rutas);
+        if ($('fRuta').dataset.sig !== sig) {
+          $('fRuta').dataset.sig = sig;
+          $('fRuta').innerHTML = '<option value="">Todas</option>' +
+            rutas.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+        }
+        $('fRuta').value = S.ruta;
+      }
+    }
+
+    /** Calcula las métricas exactas ICD, ICK e ICS = (ICD + ICK) / 2. */
+    function agg(list) {
+      const prog = list.length;
+      let ejec = 0;
+      let kp = 0;
+      let ke = 0;
+      let kl = 0;
+      let nT = 0;
+      let nP = 0;
+
+      for (const t of list) {
+        if (t.ke > 0) ejec++; // Incluye pérdidas parciales con km ejecutado > 0
+        kp += t.kp;
+        ke += t.ke;
+        kl += t.kl;
+        if (t.tipo === 'TOTAL') nT++;
+        else if (t.tipo === 'PARCIAL') nP++;
+      }
+
+      const icd = prog ? (ejec / prog) * 100 : 0;
+      const ick = kp ? (ke / kp) * 100 : 0;
+      const ics = prog && kp ? (icd + ick) / 2 : 0;
+      return { prog, ejec, nT, nP, perd: nT + nP, kp, ke, kl, icd, ick, ics };
+    }
+
+    /** Despeja cuántos viajes y kilómetros faltan para alcanzar la meta crítica del ICS. */
+    function calcGapICS(p, meta) {
+      const gapICS = Math.max(0, meta - p.ics);
+      if (p.ics >= meta - 1e-9 || gapICS <= 1e-9) {
+        return {
+          ok: true, gapICS: 0,
+          despBoth: 0, kmBoth: 0,
+          despOnly: 0, despPossible: true, icdReq: p.icd,
+          kmOnly: 0, kmPossible: true, ickReq: p.ick
+        };
+      }
+
+      const icdReq = 2 * meta - p.ick;
+      const despPossible = icdReq <= 100 + 1e-9;
+      const despOnly = despPossible
+        ? Math.max(0, Math.ceil((Math.min(100, icdReq) / 100) * p.prog - 1e-9) - p.ejec)
+        : 0;
+
+      const ickReq = 2 * meta - p.icd;
+      const kmPossible = ickReq <= 100 + 1e-9;
+      const kmOnly = kmPossible
+        ? Math.max(0, (Math.min(100, ickReq) / 100) * p.kp - p.ke)
+        : 0;
+
+      // Escenario conjunto equilibrado: reparte gapICS entre ICD e ICK (absorbe si alguno topa en 100%)
+      const remDesp = Math.max(0, p.prog - p.ejec);
+      const remKm = Math.max(0, p.kp - p.ke);
+      const maxD = p.prog ? (remDesp / p.prog) * 100 : 0;
+      const maxK = p.kp ? (remKm / p.kp) * 100 : 0;
+
+      let dIcd = Math.min(gapICS, maxD);
+      let dIck = Math.min(gapICS, maxK);
+      if (dIcd + dIck < 2 * gapICS) {
+        if (dIcd < maxD) dIcd = Math.min(maxD, 2 * gapICS - dIck);
+        else if (dIck < maxK) dIck = Math.min(maxK, 2 * gapICS - dIcd);
+      }
+
+      let despBoth = Math.min(remDesp, Math.max(0, Math.ceil(((p.icd + dIcd) / 100) * p.prog - 1e-9) - p.ejec));
+      let newIcd = p.prog ? ((p.ejec + despBoth) / p.prog) * 100 : p.icd;
+      let kmBoth = Math.max(0, ((2 * meta - newIcd) / 100) * p.kp - p.ke);
+
+      if (kmBoth > remKm) {
+        kmBoth = remKm;
+        const needIcd = 2 * meta - (p.kp ? ((p.ke + kmBoth) / p.kp) * 100 : p.ick);
+        despBoth = Math.min(remDesp, Math.max(0, Math.ceil((needIcd / 100) * p.prog - 1e-9) - p.ejec));
+      }
+
+      return {
+        ok: false,
+        gapICS,
+        despBoth,
+        kmBoth,
+        despOnly,
+        despPossible,
+        icdReq,
+        kmOnly,
+        kmPossible,
+        ickReq
+      };
+    }
+
+    /* =====================================================================
+       5. GRÁFICOS, RELOJES (GAUGES), BARRAS SEGMENTADAS, TOOLTIP E ISV
+       ===================================================================== */
+
+    // Paleta ejecutiva ligeramente más viva manteniendo sobriedad
+    const COL = {
+      ok: '#10b981',
+      wa: '#f59e0b',
+      bad: '#ef4444',
+      am: '#eab308',
+      bl: '#0284c7',
+      sl: '#334155'
+    };
+
+    const PAL = [
+      '#2563eb', '#dc2626', '#d97706', '#059669',
+      '#7c3aed', '#0891b2', '#be185d', '#4f46e5',
+      '#65a30d', '#ea580c', '#475569', '#0d9488'
+    ];
+
+    const BASE_OPT = {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            boxWidth: 11,
+            boxHeight: 11,
+            font: { family: 'Inter, sans-serif', size: 11 },
+            color: '#334155'
+          }
+        }
+      }
+    };
+
+    /** Crea o reemplaza de forma segura una instancia Chart.js. */
+    function mkChart(id, cfg) {
+      if (charts[id]) {
+        charts[id].destroy();
+        delete charts[id];
+      }
+      const canvas = $(id);
+      if (!canvas || typeof Chart === 'undefined') return null;
+      charts[id] = new Chart(canvas, cfg);
+      return charts[id];
+    }
+
+    /** Dibuja un reloj semicircular con línea guía roja opcional en el porcentaje crítico. */
+    function drawGauge(id, val, max, target, color) {
+      const safeMax = max > 0 ? max : 1;
+      const v = Math.max(0, Math.min(Number.isFinite(val) ? val : 0, safeMax));
+      const rem = Math.max(0, safeMax - v);
+
+      const plugins = [];
+      if (target !== null && target !== undefined && Number.isFinite(target) && max > 0) {
+        plugins.push({
+          id: 'targetGuide',
+          afterDatasetsDraw(chart) {
+            const arc = chart.getDatasetMeta(0).data[0];
+            if (!arc) return;
+            const frac = Math.max(0, Math.min(1, target / max));
+            const angle = Math.PI + frac * Math.PI;
+            const rIn = arc.innerRadius - 3;
+            const rOut = arc.outerRadius + 3;
+            const ctx = chart.ctx;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(arc.x + Math.cos(angle) * rIn, arc.y + Math.sin(angle) * rIn);
+            ctx.lineTo(arc.x + Math.cos(angle) * rOut, arc.y + Math.sin(angle) * rOut);
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+      }
+
+      return mkChart(id, {
+        type: 'doughnut',
+        data: {
+          datasets: [{
+            data: [v, rem],
+            backgroundColor: [color, '#e2e8f0'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          rotation: -90,
+          circumference: 180,
+          cutout: '74%',
+          animation: { duration: 350 },
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: false }
+          }
+        },
+        plugins
+      });
+    }
+
+    /** Posiciona y muestra el tooltip flotante evitando que salga de pantalla. */
+    function showTip(ev, html) {
+      const tip = $('tip');
+      if (!tip) return;
+      tip.innerHTML = html;
+      tip.classList.add('show');
+
+      let cx = 0;
+      let cy = 0;
+      if (ev && typeof ev.clientX === 'number' && ev.clientX > 0) {
+        cx = ev.clientX;
+        cy = ev.clientY;
+      } else if (ev && ev.currentTarget) {
+        const rect = ev.currentTarget.getBoundingClientRect();
+        cx = rect.left + rect.width / 2;
+        cy = rect.top;
+      }
+
+      const pad = 12;
+      const tw = tip.offsetWidth || 200;
+      const th = tip.offsetHeight || 80;
+      let left = cx + 12;
+      let top = cy - th - 12;
+      if (left + tw > window.innerWidth - pad) left = window.innerWidth - tw - pad;
+      if (left < pad) left = pad;
+      if (top < pad) top = cy + 16;
+      if (top + th > window.innerHeight - pad) top = window.innerHeight - th - pad;
+
+      tip.style.left = `${left}px`;
+      tip.style.top = `${top}px`;
+    }
+
+    function hideTip() {
+      const tip = $('tip');
+      if (tip) tip.classList.remove('show');
+    }
+
+    /** Renderiza barras horizontales segmentadas con leyendas solo con títulos y tooltip interactivo. */
+    function renderSeg(items, segId, legId, lblId, tipoLabel) {
+      const segEl = $(segId);
+      const legEl = $(legId);
+      const lblEl = $(lblId);
+      const totN = items.reduce((s, x) => s + x.n, 0);
+      const totKl = items.reduce((s, x) => s + x.kl, 0);
+
+      lblEl.textContent = `${f0(totN)} viajes · ${f2(totKl)} kilómetros`;
+      if (!items.length || !totN) {
+        segEl.innerHTML = '<div style="width:100%;display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:500">Sin pérdidas</div>';
+        legEl.innerHTML = '';
+        return;
+      }
+
+      segEl.innerHTML = items.map((x, i) => {
+        const share = (x.n / totN) * 100;
+        const bg = PAL[i % PAL.length];
+        return `<div class="seg-item" data-i="${i}" style="width:${share.toFixed(3)}%;background:${bg}">${share >= 8 ? f0(share) + '%' : ''}</div>`;
+      }).join('');
+
+      // Leyenda únicamente con títulos de motivo (sin mostrar cantidades)
+      legEl.innerHTML = items.map((x, i) => {
+        const bg = PAL[i % PAL.length];
+        return `<span class="leg-item" data-i="${i}"><i style="background:${bg}"></i><b>${esc(x.m)}</b></span>`;
+      }).join('');
+
+      const buildHtml = (i) => {
+        const x = items[i];
+        const bg = PAL[i % PAL.length];
+        const pN = totN ? (x.n / totN) * 100 : 0;
+        const pK = totKl ? (x.kl / totKl) * 100 : 0;
+        return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+                  <span style="width:9px;height:9px;border-radius:2px;background:${bg};display:inline-block;flex-shrink:0"></span>
+                  <b>${esc(x.m)}</b>
+                </div>
+                <div style="color:#cbd5e1;font-size:11px;margin-bottom:3px">${esc(tipoLabel)}</div>
+                <div>Viajes: <b>${f0(x.n)}</b> (${pct(pN)})</div>
+                <div>Kilómetros perdidos: <b>${f2(x.kl)}</b> (${pct(pK)})</div>`;
+      };
+
+      const bindTip = (el) => {
+        const idx = Number(el.dataset.i);
+        el.addEventListener('mouseenter', (e) => showTip(e, buildHtml(idx)));
+        el.addEventListener('mousemove', (e) => showTip(e, buildHtml(idx)));
+        el.addEventListener('mouseleave', hideTip);
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showTip(e, buildHtml(idx));
+        });
+      };
+
+      segEl.querySelectorAll('.seg-item').forEach(bindTip);
+      legEl.querySelectorAll('.leg-item').forEach(bindTip);
+    }
+
+    /** Normaliza el nombre de un patio para cruzar el Generador con la hoja ISV. */
+    function patioKey(s) {
+      return norm(s)
+        .replace(/^PATIO\s+/, '')
+        .replace(/\bALIM(?:ENT)?\.?(?=\s|$)/g, 'ALIMENTACION')
+        .replace(/\bTRONC?\.?(?=\s|$)/g, 'TRONCAL')
+        .replace(/\bZON\.?(?=\s|$)/g, 'ZONAL')
+        .replace(/[-_/.,]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    /** Convierte el nombre de un patio en tokens ordenados ignorando conectores. */
+    function patioTokens(s) {
+      const stop = new Set(['DE', 'DEL', 'EL', 'LA', 'LOS', 'LAS', 'PATIO']);
+      return patioKey(s).split(' ').filter((t) => t && !stop.has(t)).sort().join(' ');
+    }
+
+    /** Busca y agrega las filas de la hoja ISV que correspondan al patio seleccionado. */
+    function getISVForPatio(isvData, patioName) {
+      if (!isvData || !Array.isArray(isvData.patios) || !isvData.patios.length) return null;
+      const tKey = patioKey(patioName);
+      const tTok = patioTokens(patioName);
+      if (!tKey) return null;
+
+      // 1. Coincidencia exacta por nombre de patio o nombre + componente
+      let hits = isvData.patios.filter((p) => p.key === tKey || p.fullKey === tKey);
+
+      // 2. Coincidencia por conjunto de palabras (tolerando orden distinto)
+      if (!hits.length) {
+        hits = isvData.patios.filter((p) => p.tok === tTok || p.fullTok === tTok);
+      }
+
+      // 3. Coincidencia parcial no ambigua respetando el componente operativo
+      if (!hits.length) {
+        const compRx = /\b(ALIMENTACION|TRONCAL|ZONAL|DUAL)\b/;
+        const tComp = (tKey.match(compRx) || [])[0] || '';
+        const partial = isvData.patios.filter((p) => {
+          const cand = p.fullKey || p.key;
+          if (!cand || cand.length < 4) return false;
+          const cComp = (cand.match(compRx) || [])[0] || '';
+          if (tComp && cComp !== tComp) return false;
+          if (!tComp && cComp) return false;
+          return cand.includes(tKey);
+        });
+        if (partial.length === 1) hits = partial;
+      }
+
+      if (!hits.length) return null;
+
+      // Si hay coincidencia única, preserva exactamente el puntaje, ISV y % calculados en el Excel
+      if (hits.length === 1) {
+        const p = hits[0];
+        return {
+          simples: p.simples,
+          lesionados: p.lesionados,
+          fatalidad: p.fatalidad,
+          totalAcc: p.totalAcc,
+          km: p.km,
+          puntaje: p.puntaje,
+          isv: p.isv,
+          hasIsv: p.hasIsv !== false,
+          pctPatio: p.pctPatio,
+          zona: p.zona,
+          comp: p.comp
+        };
+      }
+
+      const simples = hits.reduce((s, p) => s + p.simples, 0);
+      const lesionados = hits.reduce((s, p) => s + p.lesionados, 0);
+      const fatalidad = hits.reduce((s, p) => s + p.fatalidad, 0);
+      const totalAcc = simples + lesionados + fatalidad;
+      const km = hits.reduce((s, p) => s + p.km, 0);
+      const puntaje = hits.reduce((s, p) => s + p.puntaje, 0);
+      const isv = km > 0 ? (puntaje / km) * 10000 : 0;
+      const hasIsv = km > 0 || puntaje === 0;
+      const allHavePct = hits.every((p) => p.pctPatio !== null);
+      const pctPatio = allHavePct ? hits.reduce((s, p) => s + p.pctPatio, 0) : null;
+      const zonas = [...new Set(hits.map((p) => p.zona).filter(Boolean))];
+      const comps = [...new Set(hits.map((p) => p.comp).filter(Boolean))];
+
+      return {
+        simples,
+        lesionados,
+        fatalidad,
+        totalAcc,
+        km,
+        puntaje,
+        isv,
+        hasIsv,
+        pctPatio,
+        zona: zonas.length === 1 ? zonas[0] : '',
+        comp: comps.length === 1 ? comps[0] : ''
+      };
+    }
+
+    /** Renderiza el panel de tarjetas del ISV filtrado por el patio activo (sin tabla ni fórmulas). */
+    function renderISVPanel(activeTrips) {
+      const vandCount = activeTrips.filter((t) => t.mot.includes('VANDALISMO')).length;
+      const hasPatio = Boolean(S.patio);
+      const titleEl = $('isvScoresTitle');
+      const scoresEl = $('isvScores');
+
+      if (titleEl) titleEl.textContent = hasPatio ? `Indicadores ISV · ${S.patio}` : 'Índices ISV por zona';
+      scoresEl.classList.toggle('cols-2', hasPatio);
+
+      if (!S.isv) {
+        $('isvDateBadge').textContent = 'Sin hoja ICD - ICK - ISV';
+        $('isvEmptyNote').classList.remove('hidden');
+        scoresEl.innerHTML = hasPatio
+          ? [
+              [`ISV ${esc(S.patio)}`, '—', 'main'],
+              ['% por patio', '—', '']
+            ].map(([lbl, val, cls]) =>
+              `<div class="isv-card ${cls}"><div class="l">${lbl}</div><div class="v mut">${val}</div></div>`
+            ).join('')
+          : [
+              ['ISV Masivo Capital', '—', 'main'],
+              ['ISV Kennedy', '—', ''],
+              ['ISV Suba Oriental', '—', '']
+            ].map(([lbl, val, cls]) =>
+              `<div class="isv-card ${cls}"><div class="l">${lbl}</div><div class="v mut">${val}</div></div>`
+            ).join('');
+        $('isvAccs').innerHTML = [
+          ['Vandalismo', f0(vandCount), '0 puntos ISV', 'vand'],
+          ['Acc. Simples', '—', '0 puntos ISV', 'acc-ok'],
+          ['Lesionados', '—', '0 puntos ISV', 'acc-wa'],
+          ['Fatalidad', '—', '0 puntos ISV', 'acc-bad']
+        ].map(([lbl, cnt, ptsTxt, cls]) =>
+          `<div class="isv-card ${cls}"><div class="l">${lbl}</div><div class="v">${cnt}</div><div class="small-pts">${ptsTxt}</div></div>`
+        ).join('');
+        return;
+      }
+
+      $('isvEmptyNote').classList.add('hidden');
+      $('isvDateBadge').textContent = S.isv.fechaLabel
+        ? `Corte ISV: ${S.isv.fechaLabel}`
+        : `Hoja: ${S.isv.sheet}`;
+
+      const m = S.isv.masivo;
+      const k = S.isv.kennedy;
+      const s = S.isv.suba;
+
+      // Cuando hay un patio seleccionado en el segmentador, muestra solo cifras y % de ese patio
+      if (hasPatio) {
+        const pData = getISVForPatio(S.isv, S.patio);
+        if (!pData) {
+          scoresEl.innerHTML = `
+            <div class="isv-card main">
+              <div class="l">ISV ${esc(S.patio)}</div>
+              <div class="v mut">—</div>
+              <div class="small-pts"><span class="pill">Sin datos ISV</span></div>
+            </div>
+            <div class="isv-card">
+              <div class="l">% por patio</div>
+              <div class="v mut">—</div>
+              <div class="small-pts">Sin coincidencia en hoja ISV</div>
+            </div>`;
+          $('isvAccs').innerHTML = [
+            ['Vandalismo', f0(vandCount), '0 puntos ISV', 'vand'],
+            ['Acc. Simples', '—', '0 puntos ISV', 'acc-ok'],
+            ['Lesionados', '—', '0 puntos ISV', 'acc-wa'],
+            ['Fatalidad', '—', '0 puntos ISV', 'acc-bad']
+          ].map(([lbl, bigVal, smallPts, cls]) =>
+            `<div class="isv-card ${cls}">
+               <div class="l">${lbl}</div>
+               <div class="v">${bigVal}</div>
+               <div class="small-pts">${smallPts}</div>
+             </div>`
+          ).join('');
+          return;
+        }
+
+        const okIsv = pData.hasIsv !== false;
+        const lv = okIsv ? lvlISV(pData.isv) : 'wa';
+        const isvTxt = okIsv ? f2(pData.isv) : '—';
+        const isvBadge = okIsv
+          ? (lv === 'ok' ? 'Óptimo' : lv === 'wa' ? 'Seguimiento' : 'Crítico')
+          : 'Sin kilómetros';
+
+        let pctVal = null;
+        let pctSub = 'Participación del patio';
+        if (pData.pctPatio !== null) {
+          pctVal = pData.pctPatio;
+          if (S.isv.pctScope === 'masivo') pctSub = 'de Masivo Capital';
+          else if (S.isv.pctScope === 'zona' && pData.zona) {
+            pctSub = `en ${pData.zona === 'SUBA' ? 'Suba Oriental' : 'Kennedy'}`;
+          } else if (S.isv.pctScope === 'comp' && pData.comp) {
+            const compLbl = { ALIMENTACION: 'Alimentación', TRONCAL: 'Troncal', ZONAL: 'Zonal', DUAL: 'Dual' }[pData.comp] || pData.comp;
+            pctSub = `en ${compLbl}`;
+          }
+        } else if (m.totalAcc > 0) {
+          pctVal = (pData.totalAcc / m.totalAcc) * 100;
+          pctSub = 'del total de accidentes';
+        } else if (m.km > 0) {
+          pctVal = (pData.km / m.km) * 100;
+          pctSub = 'de kilómetros ejecutados';
+        }
+
+        scoresEl.innerHTML = `
+          <div class="isv-card main">
+            <div class="l">ISV ${esc(S.patio)}</div>
+            <div class="v ${lv}">${isvTxt}</div>
+            <div class="small-pts"><span class="pill bg-${lv}">${isvBadge}</span></div>
+          </div>
+          <div class="isv-card">
+            <div class="l">% por patio</div>
+            <div class="v" style="color:var(--blue)">${pctVal !== null ? pct(pctVal) : '—'}</div>
+            <div class="small-pts">${esc(pctSub)}</div>
+          </div>`;
+
+        $('isvAccs').innerHTML = [
+          ['Vandalismo', f0(vandCount), '0 puntos ISV', 'vand'],
+          ['Acc. Simples', f0(pData.simples), `${f0(pData.simples * 1)} puntos ISV`, 'acc-ok'],
+          ['Lesionados', f0(pData.lesionados), `${f0(pData.lesionados * 3)} puntos ISV`, 'acc-wa'],
+          ['Fatalidad', f0(pData.fatalidad), `${f0(pData.fatalidad * 18)} puntos ISV`, 'acc-bad']
+        ].map(([lbl, bigVal, smallPts, cls]) =>
+          `<div class="isv-card ${cls}">
+             <div class="l">${lbl}</div>
+             <div class="v">${bigVal}</div>
+             <div class="small-pts">${smallPts}</div>
+           </div>`
+        ).join('');
+        return;
+      }
+
+      scoresEl.innerHTML = [
+        ['ISV Masivo Capital', m, 'main'],
+        ['ISV Kennedy', k, ''],
+        ['ISV Suba Oriental', s, '']
+      ].map(([lbl, rec, cls]) => {
+        const okIsv = rec.hasIsv !== false;
+        const lv = okIsv ? lvlISV(rec.isv) : 'wa';
+        const valTxt = okIsv ? f2(rec.isv) : '—';
+        const badge = okIsv
+          ? (lv === 'ok' ? 'Óptimo' : lv === 'wa' ? 'Seguimiento' : 'Crítico')
+          : 'Sin kilómetros';
+        return `<div class="isv-card ${cls}">
+                  <div class="l">${lbl}</div>
+                  <div class="v ${lv}">${valTxt}</div>
+                  <div class="small-pts"><span class="pill bg-${lv}">${badge}</span></div>
+                </div>`;
+      }).join('');
+
+      // Vandalismo a la izquierda de Acc. Simples; cantidad EN GRANDE y puntos ISV EN PEQUEÑO
+      $('isvAccs').innerHTML = [
+        ['Vandalismo', f0(vandCount), '0 puntos ISV', 'vand'],
+        ['Acc. Simples', f0(m.simples), `${f0(m.simples * 1)} puntos ISV`, 'acc-ok'],
+        ['Lesionados', f0(m.lesionados), `${f0(m.lesionados * 3)} puntos ISV`, 'acc-wa'],
+        ['Fatalidad', f0(m.fatalidad), `${f0(m.fatalidad * 18)} puntos ISV`, 'acc-bad']
+      ].map(([lbl, bigVal, smallPts, cls]) =>
+        `<div class="isv-card ${cls}">
+           <div class="l">${lbl}</div>
+           <div class="v">${bigVal}</div>
+           <div class="small-pts">${smallPts}</div>
+         </div>`
+      ).join('');
+    }
+
+    /** Renderiza la matriz única desglosada (totales + parciales, columna PATIO fija, sin subtotales). */
+    function renderUnifiedMatrix(activeTrips) {
+      const lost = activeTrips.filter((t) => t.tipo === 'TOTAL' || t.tipo === 'PARCIAL');
+      const totTrips = lost.filter((t) => t.tipo === 'TOTAL');
+      const parcTrips = lost.filter((t) => t.tipo === 'PARCIAL');
+
+      const sortMot = (arr) =>
+        [...new Set(arr.map((t) => t.mot))].sort(
+          (a, b) =>
+            arr.filter((t) => t.mot === b).reduce((s, t) => s + t.kl, 0) -
+            arr.filter((t) => t.mot === a).reduce((s, t) => s + t.kl, 0)
+        );
+
+      const msT = sortMot(totTrips);
+      const msP = sortMot(parcTrips);
+      const patios = [...new Set(lost.map((t) => t.patio))].sort(
+        (a, b) =>
+          lost.filter((t) => t.patio === b).reduce((s, t) => s + t.kl, 0) -
+          lost.filter((t) => t.patio === a).reduce((s, t) => s + t.kl, 0)
+      );
+      const totalKm = lost.reduce((s, t) => s + t.kl, 0);
+
+      if (!patios.length) {
+        $('mxUni').innerHTML = '<tbody><tr><td style="text-align:center;padding:18px" class="mut">Sin pérdidas registradas para los filtros actuales</td></tr></tbody>';
+        return;
+      }
+
+      const cellPair = (arr, cls) => {
+        if (!arr.length) return `<td class="${cls} msep"></td><td class="${cls}"></td>`;
+        return `<td class="${cls} msep">${f0(arr.length)}</td><td class="${cls}">${f2(arr.reduce((s, t) => s + t.kl, 0))}</td>`;
+      };
+
+      let h = '<thead><tr>';
+      h += '<th class="l sticky-col" rowspan="3" style="vertical-align:bottom">PATIO</th>';
+      if (msT.length) h += `<th colspan="${msT.length * 2}" class="sec-tot msep">PÉRDIDAS TOTALES</th>`;
+      if (msP.length) h += `<th colspan="${msP.length * 2}" class="sec-parc msep">PÉRDIDAS PARCIALES</th>`;
+      h += '<th colspan="2" class="sec-gen msep">TOTAL GENERAL</th></tr>';
+
+      h += '<tr>';
+      msT.forEach((m, i) => { h += `<th colspan="2" class="mh-t${i % 2} msep">${esc(m)}</th>`; });
+      msP.forEach((m, i) => { h += `<th colspan="2" class="mh-p${i % 2} msep">${esc(m)}</th>`; });
+      h += '<th colspan="2" class="sub-g msep">TOTAL + PARCIAL</th></tr>';
+
+      h += '<tr>';
+      msT.forEach((_, i) => { h += `<th class="mh-t${i % 2} msep">Viajes</th><th class="mh-t${i % 2}">Kilómetros</th>`; });
+      msP.forEach((_, i) => { h += `<th class="mh-p${i % 2} msep">Viajes</th><th class="mh-p${i % 2}">Kilómetros</th>`; });
+      h += '<th class="sub-g msep">Viajes</th><th class="sub-g">Kilómetros</th></tr></thead><tbody>';
+
+      patios.forEach((p) => {
+        const pTot = totTrips.filter((t) => t.patio === p);
+        const pParc = parcTrips.filter((t) => t.patio === p);
+        const pAll = lost.filter((t) => t.patio === p);
+        h += `<tr><td class="l sticky-col"><b>${esc(p)}</b></td>`;
+        msT.forEach((m, i) => { h += cellPair(pTot.filter((t) => t.mot === m), `mg-t${i % 2}`); });
+        msP.forEach((m, i) => { h += cellPair(pParc.filter((t) => t.mot === m), `mg-p${i % 2}`); });
+        h += `<td class="sub-g msep">${f0(pAll.length)}</td><td class="sub-g">${f2(pAll.reduce((s, t) => s + t.kl, 0))}</td></tr>`;
+      });
+
+      h += '<tr class="mx-total-row"><td class="l sticky-col">Total</td>';
+      msT.forEach((m, i) => { h += cellPair(totTrips.filter((t) => t.mot === m), `mg-t${i % 2}`); });
+      msP.forEach((m, i) => { h += cellPair(parcTrips.filter((t) => t.mot === m), `mg-p${i % 2}`); });
+      h += `<td class="sub-g msep">${f0(lost.length)}</td><td class="sub-g">${f2(totalKm)}</td></tr></tbody>`;
+
+      $('mxUni').innerHTML = h;
+    }
+
+    /** Degradación sobria según criticidad relativa (0 = verde, 1 = rojo). */
+    function heatColor(ratio) {
+      const r = Math.max(0, Math.min(1, ratio));
+      const hue = Math.round(145 * (1 - r));
+      const sat = Math.round(35 + r * 35);
+      const light = Math.round(96 - r * 11);
+      const txt = r > 0.65 ? '#7f1d1d' : r > 0.35 ? '#78350f' : '#065f46';
+      return `background:hsl(${hue},${sat}%,${light}%);color:${txt};font-weight:700`;
+    }
+
+    /* =====================================================================
+       6. RENDERIZADO PRINCIPAL DE VISTAS Y TABLAS ORDENABLES
+       ===================================================================== */
+
+    function render() {
+      const hasT = S.trips.length > 0;
+      const hasM = S.sc.length > 0;
+      const v = S.view;
+      const need = v === 'sc' ? hasM : hasT;
+
+      $('empty').classList.toggle('hidden', need);
+      $('filters').classList.toggle('hidden', !(hasT && v !== 'sc'));
+
+      if (!need) {
+        $('emptyT').textContent = v === 'sc' ? 'Cargue la Matriz Esqueleto Operativo' : 'Cargue los archivos para iniciar';
+        $('emptyP').innerHTML = v === 'sc'
+          ? 'La vista <b>Servicios clave</b> se alimenta de la hoja <b>Consolidado</b>.'
+          : 'Seleccione o arrastre el <b>Nuevo Generador de Pérdidas</b> (.xlsx, .xls, .xlsm) y la <b>Matriz Esqueleto Operativo</b>.';
+      }
+
+      ['ger', 'ope', 'sc'].forEach((id) => {
+        const el = $('v-' + id);
+        const show = v === id && need;
+        el.classList.toggle('hidden', !show);
+        el.style.display = show ? 'grid' : 'none';
+      });
+      document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+
+      if (hasM && v === 'sc') renderSC();
+      if (!hasT || v === 'sc') return;
+
+      renderPills();
+      const { now, a } = compute();
+      S.lastCutMin = Math.floor(now.sec / 60);
+
+      const T = agg(a);
+      const thCtx = ctxThreshold(a, S.patio);
+      const th = thresholds(thCtx);
+
+      // Fecha del banner
+      const fechas = [...new Set(S.trips.map((t) => t.fecha).filter(Boolean))].sort();
+      $('banDate').textContent = fechas.length
+        ? new Date(fechas[0] + 'T12:00:00').toLocaleDateString('es-CO', {
+            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+          })
+        : '—';
+
+      // -------- Relojes de cumplimiento (sin línea de meta en despachos y kilómetros realizados) --------
+      $('tDesp').textContent = f0(T.ejec);
+      $('sDesp').textContent = `de ${f0(T.prog)} al corte`;
+      drawGauge('gDesp', T.ejec, T.prog, null, COL.am);
+
+      $('tICD').textContent = pct(T.icd);
+      $('sICD').textContent = `Crítico ${th.crit}%`;
+      drawGauge('gICD', T.icd, 100, th.crit, COL[lvl(T.icd, thCtx)]);
+
+      $('tICS').textContent = pct(T.ics);
+      $('sICS').textContent = `Crítico ${th.crit}%`;
+      drawGauge('gICS', T.ics, 100, th.crit, COL[lvl(T.ics, thCtx)]);
+
+      $('tKm').textContent = f0(T.ke);
+      $('sKm').textContent = `de ${f0(T.kp)} al corte`;
+      drawGauge('gKm', T.ke, T.kp, null, COL.am);
+
+      $('tICK').textContent = pct(T.ick);
+      $('sICK').textContent = `Crítico ${th.crit}%`;
+      drawGauge('gICK', T.ick, 100, th.crit, COL[lvl(T.ick, thCtx)]);
+
+      // -------- Únicamente 4 tarjetas debajo de los relojes --------
+      $('kpis').innerHTML = [
+        ['Kilómetros programados', f0(T.kp), '', ''],
+        ['Kilómetros perdidos', f0(T.kl), 'bad', `${T.kp ? pct((T.kl / T.kp) * 100) : '0,0%'} de los kilómetros programados.`],
+        ['Viajes programados', f0(T.prog), '', ''],
+        ['Viajes perdidos', f0(T.perd), 'bad', `${f0(T.nT)} totales · ${f0(T.nP)} parciales`]
+      ].map(([l, vTxt, c, sub]) =>
+        `<div class="card kpi">
+           <div class="l">${l}</div>
+           <div class="v ${c}">${vTxt}</div>
+           ${sub ? `<div class="sub">${sub}</div>` : ''}
+         </div>`
+      ).join('');
+
+      // -------- Panel de tarjetas ISV --------
+      renderISVPanel(a);
+
+      // -------- Barras segmentadas de motivos --------
+      const groupMot = (tp) =>
+        [...groupBy(a.filter((t) => t.tipo === tp), (t) => t.mot)]
+          .map(([m, list]) => ({ m, n: list.length, kl: list.reduce((s, t) => s + t.kl, 0) }))
+          .sort((x, y) => y.n - x.n);
+      renderSeg(groupMot('TOTAL'), 'segT', 'legT', 'lT', 'Pérdida total');
+      renderSeg(groupMot('PARCIAL'), 'segP', 'legP', 'lP', 'Pérdida parcial');
+
+      // -------- Gráfico por patio (solo tooltips + etiqueta externa numérica) --------
+      const isMob = window.innerWidth <= 640;
+      const patList = [...groupBy(a, (t) => t.patio)]
+        .map(([p, list]) => ({ p, ...agg(list) }))
+        .sort((x, y) => y.kp - x.kp);
+
+      mkChart('cKm', {
+        type: 'bar',
+        data: {
+          labels: patList.map((x) => x.p),
+          datasets: [
+            { label: 'Kilómetros ejecutados', data: patList.map((x) => +x.ke.toFixed(1)), backgroundColor: COL.am, borderRadius: 3 },
+            { label: 'Kilómetros perdidos', data: patList.map((x) => +x.kl.toFixed(1)), backgroundColor: COL.bad, borderRadius: 3 }
+          ]
+        },
+        options: {
+          ...BASE_OPT,
+          indexAxis: 'y',
+          layout: { padding: { right: isMob ? 58 : 74 } },
+          scales: {
+            x: {
+              stacked: true,
+              ticks: { callback: (val) => (Math.abs(val) >= 1000 ? `${f0(val / 1000)} mil` : f0(val)) }
+            },
+            y: { stacked: true, ticks: { font: { size: isMob ? 10 : 11 } } }
+          },
+          plugins: {
+            ...BASE_OPT.plugins,
+            tooltip: {
+              callbacks: {
+                afterBody(items) {
+                  if (!items || !items.length) return [];
+                  const row = patList[items[0].dataIndex];
+                  if (!row) return [];
+                  return [
+                    `Kilómetros programados: ${f1(row.kp)}`,
+                    `ICK: ${pct(row.ick)}`
+                  ];
+                }
+              }
+            }
+          }
+        },
+        plugins: [{
+          id: 'externalTotalLabel',
+          afterDatasetsDraw(chart) {
+            const ctx = chart.ctx;
+            ctx.save();
+            ctx.font = isMob ? '600 9.5px Inter, sans-serif' : '600 11px Inter, sans-serif';
+            ctx.fillStyle = '#334155';
+            ctx.textBaseline = 'middle';
+            chart.getDatasetMeta(1).data.forEach((bar, i) => {
+              if (!patList[i]) return;
+              ctx.fillText(f0(patList[i].kp), bar.x + 6, bar.y);
+            });
+            ctx.restore();
+          }
+        }]
+      });
+
+      // -------- Evolución acumulada por hora --------
+      const evoLabels = [];
+      const evoICD = [];
+      const evoICK = [];
+      const evoICS = [];
+      if (a.length) {
+        const hours = [...new Set(a.map((t) => Math.floor(t.sec / 3600)))].sort((x, y) => x - y);
+        const byH = groupBy(a, (t) => Math.floor(t.sec / 3600));
+        let cProg = 0;
+        let cEjec = 0;
+        let cKp = 0;
+        let cKe = 0;
+        for (let h = hours[0]; h <= hours[hours.length - 1]; h++) {
+          const listH = byH.get(h) || [];
+          for (const t of listH) {
+            cProg++;
+            if (t.ke > 0) cEjec++;
+            cKp += t.kp;
+            cKe += t.ke;
+          }
+          const hIcd = cProg ? (cEjec / cProg) * 100 : 0;
+          const hIck = cKp ? (cKe / cKp) * 100 : 0;
+          const hIcs = cProg && cKp ? (hIcd + hIck) / 2 : 0;
+          evoLabels.push(String(h).padStart(2, '0') + ':00');
+          evoICD.push(+hIcd.toFixed(2));
+          evoICK.push(+hIck.toFixed(2));
+          evoICS.push(+hIcs.toFixed(2));
+        }
+      }
+      const allEvoVals = [...evoICD, ...evoICS, ...evoICK];
+      const evoMinY = allEvoVals.length
+        ? Math.max(0, Math.floor((Math.min(...allEvoVals) - 5) / 5) * 5)
+        : 0;
+
+      mkChart('cEvo', {
+        type: 'line',
+        data: {
+          labels: evoLabels,
+          datasets: [
+            { label: 'ICD (%)', data: evoICD, borderColor: COL.bl, backgroundColor: COL.bl, tension: 0.25, pointRadius: 2.5, borderWidth: 2 },
+            { label: 'ICS (%)', data: evoICS, borderColor: COL.ok, backgroundColor: COL.ok, tension: 0.25, pointRadius: 3, borderWidth: 2.5 },
+            { label: 'ICK (%)', data: evoICK, borderColor: COL.am, backgroundColor: COL.am, tension: 0.25, pointRadius: 2.5, borderWidth: 2 }
+          ]
+        },
+        options: {
+          ...BASE_OPT,
+          scales: {
+            y: {
+              suggestedMin: evoMinY,
+              max: 100,
+              ticks: { callback: (val) => val + '%' }
+            }
+          },
+          plugins: {
+            ...BASE_OPT.plugins,
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${pct(ctx.parsed.y)}`
+              }
+            }
+          }
+        }
+      });
+
+      // -------- Brecha vs meta crítica del ICS (sin barras de progreso) --------
+      $('patios').innerHTML = [...patList]
+        .sort((x, y) => x.ics - y.ics)
+        .map((p) => {
+          const tP = thresholds(p.p);
+          const g = calcGapICS(p, tP.crit);
+          const lv = lvl(p.ics, p.p);
+          const pillLv = g.ok ? (lv === 'ok' ? 'ok' : 'wa') : 'bad';
+
+          let rightHtml = `<div class="gap-res"><span class="pill bg-${pillLv}">Cumplimiento</span></div>`;
+          if (!g.ok) {
+            const kmBothCeil = Math.max(0, Math.ceil(g.kmBoth - 1e-9));
+            const kmOnlyCeil = Math.max(0, Math.ceil(g.kmOnly - 1e-9));
+            const partsBoth = [];
+            if (g.despBoth > 0) partsBoth.push(`${f0(g.despBoth)} ${g.despBoth === 1 ? 'viaje' : 'viajes'}`);
+            if (kmBothCeil > 0) partsBoth.push(`${f0(kmBothCeil)} ${kmBothCeil === 1 ? 'kilómetro' : 'kilómetros'}`);
+            const verb = (g.despBoth > 0 && kmBothCeil > 0) || g.despBoth > 1 || kmBothCeil > 1 ? 'Faltan' : 'Falta';
+
+            const tipTxt = [
+              `ICS: ${pct(p.ics)} (ICD ${pct(p.icd)} · ICK ${pct(p.ick)}).`,
+              `Brecha ICS: ${pct(g.gapICS)}.`,
+              partsBoth.length ? `En conjunto: ${partsBoth.join(' y ')}.` : '',
+              g.despPossible ? `Solo viajes (ICK fijo): ${f0(g.despOnly)} (ICD req. ${pct(g.icdReq)}).` : 'Solo viajes no alcanza (requiere ICD >100%).',
+              g.kmPossible ? `Solo kilómetros (ICD fijo): ${f0(kmOnlyCeil)} kilómetros (ICK req. ${pct(g.ickReq)}).` : 'Solo kilómetros no alcanza (requiere ICK >100%).'
+            ].filter(Boolean).join(' ');
+
+            rightHtml = `<div class="gap-res" title="${esc(tipTxt)}">
+                           <span class="pill bg-bad">${partsBoth.length ? `${verb} ${partsBoth.join(' y ')}` : 'Cumplimiento'}</span>
+                         </div>`;
+          }
+
+          return `<div class="gap-row">
+                    <div class="gap-info" title="${esc(`ICS ${pct(p.ics)} · ICD ${pct(p.icd)} · ICK ${pct(p.ick)}`)}">
+                      <b>${esc(p.p)}</b>
+                      <div class="mut">Meta ICS ${tP.crit}% · Actual <span class="${lv}" style="font-weight:700">${pct(p.ics)}</span></div>
+                    </div>
+                    ${rightHtml}
+                  </div>`;
+        }).join('') || '<span class="mut">Sin datos</span>';
+
+      // -------- Agrupación por ruta (llave interna LINEA, sin mostrarla en UI) --------
+      const R = [...groupBy(a, (t) => t.linea)].map(([linea, list]) => {
+        const o = agg(list);
+        const mMap = {};
+        list.forEach((t) => { if (t.mot) mMap[t.mot] = (mMap[t.mot] || 0) + t.kl; });
+        const topMot = Object.entries(mMap).sort((x, y) => y[1] - x[1])[0];
+        return {
+          linea,
+          nombre: routeLabel(linea, list[0].rutaG),
+          ok: S.names.has(linea),
+          patio: list[0].patio,
+          comp: list[0].comp,
+          ...o,
+          pm: topMot ? topMot[0] : '—'
+        };
+      });
+
+      const shortLbl = (r) => (r.nombre.length > 22 ? r.nombre.slice(0, 21) + '…' : r.nombre);
+
+      const top10 = [...R].sort((x, y) => y.kl - x.kl).slice(0, 10);
+      mkChart('cTop', {
+        type: 'bar',
+        data: {
+          labels: top10.map(shortLbl),
+          datasets: [{ label: 'Kilómetros perdidos', data: top10.map((r) => +r.kl.toFixed(1)), backgroundColor: COL.bad, borderRadius: 4 }]
+        },
+        options: { ...BASE_OPT, indexAxis: 'y', plugins: { legend: { display: false } } }
+      });
+
+      const low10 = [...R].filter((r) => r.prog > 0).sort((x, y) => x.ics - y.ics).slice(0, 10);
+      mkChart('cLow', {
+        type: 'bar',
+        data: {
+          labels: low10.map(shortLbl),
+          datasets: [{
+            label: 'ICS %',
+            data: low10.map((r) => +r.ics.toFixed(2)),
+            backgroundColor: low10.map((r) => COL[lvl(r.ics, r.comp || r.patio)]),
+            borderRadius: 4
+          }]
+        },
+        options: {
+          ...BASE_OPT,
+          indexAxis: 'y',
+          plugins: { legend: { display: false } },
+          scales: { x: { min: 0, max: 100 } }
+        }
+      });
+
+      // Pareto 80/20 de motivos (excluye CONTINUA porque tipo === 'OK')
+      const M = [...groupBy(a.filter((t) => t.tipo !== 'OK' && t.mot), (t) => t.mot)]
+        .map(([m, list]) => {
+          const o = agg(list);
+          return { m, n: list.length, nT: o.nT, nP: o.nP, kl: o.kl };
+        })
+        .sort((x, y) => y.kl - x.kl);
+
+      const totMotKm = M.reduce((s, x) => s + x.kl, 0);
+      let accKm = 0;
+      const cumPct = M.map((x) => {
+        accKm += x.kl;
+        return totMotKm ? +((accKm / totMotKm) * 100).toFixed(1) : 0;
+      });
+
+      const wrapLabel = (txt, max = 12) => {
+        const words = String(txt || '').split(/\s+/).filter(Boolean);
+        const lines = [];
+        let cur = '';
+        for (const w of words) {
+          if (!cur) cur = w;
+          else if ((cur + ' ' + w).length <= max) cur += ' ' + w;
+          else {
+            lines.push(cur);
+            cur = w;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines.length > 1 ? lines : (lines[0] || '');
+      };
+
+      mkChart('cMot', {
+        type: 'bar',
+        data: {
+          labels: M.map((x) => wrapLabel(x.m, 12)),
+          datasets: [
+            { label: 'Kilómetros perdidos', data: M.map((x) => +x.kl.toFixed(1)), backgroundColor: COL.sl, borderRadius: 4, yAxisID: 'y' },
+            { type: 'line', label: '% acumulado', data: cumPct, borderColor: COL.am, backgroundColor: COL.am, yAxisID: 'y1', tension: 0.25 }
+          ]
+        },
+        options: {
+          ...BASE_OPT,
+          plugins: {
+            ...BASE_OPT.plugins,
+            tooltip: {
+              callbacks: {
+                title(items) {
+                  if (!items || !items.length) return '';
+                  const row = M[items[0].dataIndex];
+                  return row ? row.m : '';
+                }
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { font: { size: 10 }, minRotation: 0, maxRotation: 0 } },
+            y1: { position: 'right', min: 0, max: 100, grid: { drawOnChartArea: false }, ticks: { callback: (val) => val + '%' } }
+          }
+        }
+      });
+
+      // Matriz única unificada
+      renderUnifiedMatrix(a);
+
+      // Vista operativa (Resumen por patios)
+      renderRutas(R);
+
+      const fv = Array(24).fill(0);
+      const fk = Array(24).fill(0);
+      a.forEach((t) => {
+        if (t.tipo !== 'OK') {
+          const h = Math.floor(t.sec / 3600);
+          fv[h]++;
+          fk[h] += t.kl;
+        }
+      });
+      mkChart('cFr', {
+        type: 'bar',
+        data: {
+          labels: fv.map((_, h) => String(h).padStart(2, '0') + ':00'),
+          datasets: [
+            {
+              label: 'Viajes con pérdida',
+              data: fv,
+              backgroundColor: COL.am,
+              borderRadius: 4,
+              yAxisID: 'y',
+              order: 1
+            },
+            {
+              type: 'line',
+              label: 'Kilómetros perdidos',
+              data: fk.map((x) => +x.toFixed(1)),
+              borderColor: COL.bad,
+              backgroundColor: COL.bad,
+              pointBackgroundColor: '#ffffff',
+              pointBorderColor: COL.bad,
+              pointBorderWidth: 2,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              borderWidth: 2.5,
+              tension: 0.3,
+              yAxisID: 'y1',
+              order: 0
+            }
+          ]
+        },
+        options: {
+          ...BASE_OPT,
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'Viajes' } },
+            y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Kilómetros' } }
+          }
+        }
+      });
+
+      const maxMotKm = M.length ? Math.max(...M.map((x) => x.kl)) : 0;
+      $('motBody').innerHTML = M.map((x) => {
+        const kmStyle = heatColor(maxMotKm > 0 ? x.kl / maxMotKm : 0);
+        return `<tr>
+           <td class="l">${esc(x.m)}</td>
+           <td>${x.n}</td><td>${x.nT}</td><td>${x.nP}</td>
+           <td style="${kmStyle}">${f1(x.kl)}</td><td>${totMotKm ? pct((x.kl / totMotKm) * 100) : '—'}</td>
+         </tr>`;
+      }).join('') || '<tr><td colspan="6" style="text-align:center">Sin pérdidas</td></tr>';
+
+      renderDetalle(a);
+
+      setTimeout(() => Object.values(charts).forEach((ch) => ch && ch.resize()), 30);
+    }
+
+    /** Crea encabezados ordenables reutilizables. */
+    function buildSortHead(id, cols, state, onSort) {
+      $(id).innerHTML = '<tr>' + cols.map(([key, title, cls]) =>
+        `<th class="${cls || ''}" data-k="${key}">${title}${state.k === key ? (state.d > 0 ? ' ▲' : ' ▼') : ''}</th>`
+      ).join('') + '</tr>';
+
+      $(id).querySelectorAll('th').forEach((th) => {
+        th.onclick = () => {
+          const k = th.dataset.k;
+          state.d = state.k === k ? -state.d : -1;
+          state.k = k;
+          onSort();
+        };
+      });
+    }
+
+    const RCOLS = [
+      ['nombre', 'Ruta', 'l'], ['patio', 'Patio', 'l'],
+      ['prog', 'Viajes prog.'], ['ejec', 'Ejecutados'], ['perd', 'Perdidos'],
+      ['icd', 'ICD', 'c'], ['kp', 'Kilómetros programados'], ['ke', 'Kilómetros ejecutados'],
+      ['kl', 'Kilómetros perdidos'], ['ick', 'ICK', 'c'], ['ics', 'ICS', 'c'], ['pm', 'Principal motivo', 'l']
+    ];
+
+    function renderRutas(rows) {
+      RROWS = rows;
+      buildSortHead('rHead', RCOLS, S.sortR, () => renderRutas(RROWS));
+      const { k, d } = S.sortR;
+      const sorted = [...rows].sort((a, b) =>
+        (typeof a[k] === 'string' ? a[k].localeCompare(b[k], 'es') : a[k] - b[k]) * d
+      );
+      $('rCount').textContent = `${f0(sorted.length)} rutas`;
+
+      $('rBody').innerHTML = sorted.map((r) => {
+        const ctx = r.comp || r.patio;
+        return `<tr>
+                  <td class="l"><b>${esc(r.nombre)}</b>${r.ok ? '' : ' <span class="pill bg-wa" title="Sin coincidencia en Matriz (Consolidado)">sin cruce</span>'}</td>
+                  <td class="l">${esc(r.patio)}</td>
+                  <td>${f0(r.prog)}</td>
+                  <td>${f0(r.ejec)}</td>
+                  <td class="bad">${f0(r.perd)}</td>
+                  <td><span class="pill bg-${lvl(r.icd, ctx)}">${pct(r.icd)}</span></td>
+                  <td>${f1(r.kp)}</td>
+                  <td>${f1(r.ke)}</td>
+                  <td class="bad"><b>${f1(r.kl)}</b></td>
+                  <td><span class="pill bg-${lvl(r.ick, ctx)}">${pct(r.ick)}</span></td>
+                  <td class="col-ics"><span class="pill bg-${lvl(r.ics, ctx)}">${pct(r.ics)}</span></td>
+                  <td class="l">${esc(r.pm)}</td>
+                </tr>`;
+      }).join('') || '<tr><td colspan="12" style="text-align:center">Sin datos</td></tr>';
+    }
+
+    const DCOLS = [
+      ['nombre', 'Ruta', 'l'], ['serv', 'Servicio', 'l'], ['movil', 'Móvil', 'l'],
+      ['op', 'Cód. operador', 'l'], ['sec', 'Hora inicio'], ['kp', 'Kilómetros programados'],
+      ['ke', 'Kilómetros ejecutados'], ['kl', 'Kilómetros perdidos'], ['tipo', 'Tipo', 'l'],
+      ['mot', 'Motivo pérdida', 'l'], ['causa', 'Causa raíz', 'l'], ['patio', 'Patio', 'l']
+    ];
+
+    function renderDetalle(rows) {
+      DROWS = rows;
+      buildSortHead('dHead', DCOLS, S.sortD, () => renderDetalle(DROWS));
+      const q = norm($('dQ').value);
+      const { k, d } = S.sortD;
+
+      const filtered = rows
+        .filter((t) => t.tipo !== 'OK' && (!q || norm(`${t.serv} ${t.movil} ${t.op} ${t.causa} ${t.mot} ${S.names.get(t.linea) || ''} ${t.rutaG}`).includes(q)))
+        .map((t) => ({ ...t, nombre: routeLabel(t.linea, t.rutaG) }))
+        .sort((a, b) => (typeof a[k] === 'string' ? a[k].localeCompare(b[k], 'es') : a[k] - b[k]) * d);
+
+      $('dCount').textContent = `${f0(filtered.length)} viajes` + (filtered.length > 500 ? ' (primeros 500)' : '');
+      $('dBody').innerHTML = filtered.slice(0, 500).map((t) =>
+        `<tr>
+           <td class="l"><b>${esc(t.nombre)}</b></td>
+           <td class="l">${esc(t.serv)}</td>
+           <td class="l">${esc(t.movil)}</td>
+           <td class="l">${esc(t.op)}</td>
+           <td>${hms(t.sec)}</td>
+           <td>${f2(t.kp)}</td>
+           <td>${f2(t.ke)}</td>
+           <td class="bad">${f2(t.kl)}</td>
+           <td class="l">${t.tipo === 'OK' ? '—' : `<span class="pill bg-${t.tipo === 'TOTAL' ? 'bad' : 'wa'}">${t.tipo}</span>`}</td>
+           <td class="l">${esc(t.mot)}</td>
+           <td class="l">${esc(t.causa)}</td>
+           <td class="l">${esc(t.patio)}</td>
+         </tr>`
+      ).join('') || '<tr><td colspan="12" style="text-align:center">Sin viajes para los filtros</td></tr>';
+    }
+
+    /* =====================================================================
+       7. VISTA SERVICIOS CLAVE (MATRIZ -> CONSOLIDADO)
+       ===================================================================== */
+
+    function fmtCountdown(diffSec) {
+      if (diffSec <= 0) return 'ahora';
+      const mins = Math.ceil(diffSec / 60);
+      if (mins >= 60) return `en ${Math.floor(mins / 60)} h ${mins % 60} min`;
+      return mins <= 1 ? 'en <1 min' : `en ${mins} min`;
+    }
+
+    function estadoSC(r, now, isNext, nextMode) {
+      if (isNext) {
+        if (nextMode === 'hoy') return [`Próximo (${fmtCountdown(r.sa - now.sec)})`, 'bg-next'];
+        if (nextMode === 'fecha') return ['Próximo programado', 'bg-next'];
+        return [`Próximo por hora (${fmtCountdown(r.sa - now.sec)})`, 'bg-next'];
+      }
+      if (r.fecha && r.fecha < now.date) return ['Finalizado', 'bg-ok'];
+      if (r.fecha && r.fecha > now.date) return ['Programado', ''];
+      if (r.sa > now.sec) return r.sa - now.sec <= 3600 ? ['Próximo (≤60 min)', 'bg-wa'] : ['Pendiente', ''];
+      return r.re !== null && r.re > now.sec ? ['En curso', 'bg-bad'] : ['Finalizado', 'bg-ok'];
+    }
+
+    function renderSC() {
+      const now = nowCO();
+      S.lastCutMin = Math.floor(now.sec / 60);
+      const F = S.scF;
+      const fechas = [...new Set(S.sc.map((r) => r.fecha).filter(Boolean))].sort();
+
+      $('scFechas').innerHTML = ['', ...fechas]
+        .map((f) => `<button class="btn ${F.fecha === f ? 'on' : ''}" data-f="${f}">${f ? dmy(f) + (f === now.date ? ' · hoy' : '') : 'Todas'}</button>`)
+        .join('');
+      $('scFechas').querySelectorAll('button').forEach((btn) => {
+        btn.onclick = () => {
+          F.fecha = btn.dataset.f;
+          renderSC();
+        };
+      });
+
+      const rutasScope = S.sc.filter((r) =>
+        (!F.fecha || r.fecha === F.fecha) &&
+        (!F.patio || r.patio === F.patio) &&
+        (!F.tipo || r.tipo === F.tipo) &&
+        (!F.jor || r.jor === F.jor)
+      );
+      const rutasDisp = [...new Set(rutasScope.map((r) => r.ruta).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
+      if (F.ruta && !rutasDisp.includes(F.ruta)) F.ruta = '';
+
+      const rutasSig = JSON.stringify(rutasDisp);
+      if ($('scRuta').dataset.sig !== rutasSig) {
+        $('scRuta').dataset.sig = rutasSig;
+        $('scRuta').innerHTML = '<option value="">Todas</option>' +
+          rutasDisp.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+      }
+      $('scRuta').value = F.ruta;
+
+      const list = rutasScope
+        .filter((r) => !F.ruta || r.ruta === F.ruta)
+        .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.sa - b.sa);
+
+      const activeLineas = new Set(list.map((r) => r.linea).filter(Boolean));
+      const numFechasList = new Set(list.map((r) => r.fecha).filter(Boolean)).size || 1;
+      const despClaveMin = new Set(list.map((r) => `${r.fecha}|${r.linea}|${norm(r.serv) || r.sa}`)).size;
+
+      let servProg = 0;
+      let genMatchCount = 0;
+      if (S.trips.length && activeLineas.size) {
+        const genMatch = S.trips.filter((t) => activeLineas.has(t.linea));
+        genMatchCount = genMatch.length;
+        if (genMatch.length) {
+          const genFechas = [...new Set(genMatch.map((t) => t.fecha).filter(Boolean))].sort();
+          let genRef = genMatch;
+          if (F.fecha && genFechas.includes(F.fecha)) {
+            genRef = genMatch.filter((t) => t.fecha === F.fecha);
+          } else if (genFechas.length) {
+            const refDate = genFechas[genFechas.length - 1];
+            genRef = genMatch.filter((t) => t.fecha === refDate);
+          }
+          const uniqueGenPerDay = new Set(genRef.map((t) => `${t.linea}|${norm(t.serv) || t.sec}`)).size;
+          servProg = F.fecha ? uniqueGenPerDay : uniqueGenPerDay * numFechasList;
+        }
+      }
+
+      const pctMin = servProg > 0 ? (despClaveMin / servProg) * 100 : null;
+      const scopeLabel = activeLineas.size === 1 && list.length
+        ? `Ruta ${esc(list[0].ruta)}`
+        : `${f0(activeLineas.size)} rutas en selección`;
+
+      const noMatchSub = !S.trips.length
+        ? 'Cargue el Generador'
+        : (!activeLineas.size ? 'Sin número de línea en Matriz' : 'Sin coincidencias en Generador');
+      const noPctSub = !S.trips.length
+        ? 'Requiere Generador'
+        : (genMatchCount === 0 ? 'Sin cruce por línea' : 'Sin servicios');
+
+      $('scK').innerHTML = `
+        <div class="card kpi">
+          <div class="l">Despachos clave</div>
+          <div class="v">${f0(list.length)}</div>
+          <div class="sub">${scopeLabel}</div>
+        </div>
+        <div class="card kpi" style="border-left:4px solid var(--amber)">
+          <div class="sc-summary-grid">
+            <div class="sc-metric">
+              <div class="l">Servicios programados</div>
+              <div class="v">${servProg > 0 ? f0(servProg) : '—'}</div>
+              <div class="sub">${servProg > 0 ? '&nbsp;' : noMatchSub}</div>
+            </div>
+            <div class="sc-metric">
+              <div class="l">Despachos clave mínimos</div>
+              <div class="v wa">${f0(despClaveMin)}</div>
+              <div class="sub">Servicios mínimos a despachar</div>
+            </div>
+            <div class="sc-metric">
+              <div class="l">% servicios mínimos a despachar</div>
+              <div class="v" style="color:var(--blue)">${pctMin !== null ? pct(pctMin) : '—'}</div>
+              <div class="sub">${pctMin !== null ? `${f0(despClaveMin)} de ${f0(servProg)} servicios` : noPctSub}</div>
+            </div>
+          </div>
+        </div>`;
+
+      // Alerta y resaltado del próximo servicio clave únicamente cuando hay una ruta seleccionada
+      let nextRows = [];
+      let nextMode = '';
+      if (F.ruta) {
+        const sameDayUp = list.filter((r) => r.fecha === now.date && r.sa > now.sec);
+        if (sameDayUp.length) {
+          const minSa = sameDayUp[0].sa;
+          nextRows = sameDayUp.filter((r) => r.sa === minSa);
+          nextMode = 'hoy';
+        } else {
+          const futureRows = list.filter((r) => r.fecha && r.fecha > now.date);
+          if (futureRows.length) {
+            const fDate = futureRows[0].fecha;
+            const fSa = futureRows[0].sa;
+            nextRows = futureRows.filter((r) => r.fecha === fDate && r.sa === fSa);
+            nextMode = 'fecha';
+          } else {
+            const byTime = list.filter((r) => r.sa > now.sec).sort((a, b) => a.sa - b.sa);
+            if (byTime.length) {
+              const minSa = byTime[0].sa;
+              nextRows = byTime.filter((r) => r.sa === minSa);
+              nextMode = 'hora';
+            }
+          }
+        }
+      }
+
+      const nextSet = new Set(nextRows);
+      const firstNextIdx = nextRows.length ? list.findIndex((r) => nextSet.has(r)) : -1;
+      const limitSC = firstNextIdx >= 600 ? firstNextIdx + 50 : 600;
+
+      if (nextRows.length) {
+        const n0 = nextRows[0];
+        const infoTxt = nextRows.length > 1
+          ? `${nextRows.length} servicios a las ${hmsL(n0.sa)}`
+          : `${esc(n0.ruta)} · ${hmsL(n0.sa)}`;
+        const extra = nextMode === 'fecha'
+          ? `(${dmy(n0.fecha)})`
+          : `(${fmtCountdown(n0.sa - now.sec)})`;
+        $('scNextBar').innerHTML =
+          `<span class="pill bg-next">▶ Próximo: ${infoTxt} ${extra}</span>
+           <button class="btn" id="btnGoNext" style="padding:4px 9px;font-size:11px;margin-left:4px">Ir al próximo</button>`;
+        $('btnGoNext').onclick = () => {
+          const el = $('scBody').querySelector('.sc-next');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+      } else {
+        $('scNextBar').innerHTML = '';
+      }
+
+      $('scCount').textContent = `${f0(list.length)} despachos` + (list.length > limitSC ? ` (primeros ${limitSC})` : '');
+      $('scBody').innerHTML = list.slice(0, limitSC).map((r) => {
+        const isNext = nextSet.has(r);
+        const [estTxt, estCls] = estadoSC(r, now, isNext, nextMode);
+        return `<tr class="${isNext ? 'sc-next' : ''}">
+                  <td class="l">${dmy(r.fecha)}</td>
+                  <td class="l"><b>${esc(r.ruta)}</b></td>
+                  <td class="l">${esc(r.serv)}</td>
+                  <td>${esc(r.tabla)}</td>
+                  <td>${esc(r.op)}</td>
+                  <td class="sc-td-sal">${hmsL(r.sa)}</td>
+                  <td>${hmsL(r.re)}</td>
+                  <td class="l"><span class="pill bg-${r.tipo === 'LARGA' ? 'bad' : 'ok'}">${esc(r.tipo)}</span></td>
+                  <td class="l">${esc(r.cab)}</td>
+                  <td class="l">${esc(r.patio)}</td>
+                  <td class="l"><span class="pill ${estCls}">${estTxt}</span></td>
+                </tr>`;
+      }).join('') || '<tr><td colspan="11" style="text-align:center">Sin despachos para los filtros</td></tr>';
+    }
+
+    /* =====================================================================
+       8. ENLACE DE EVENTOS Y RELOJ EN VIVO (COLOMBIA)
+       ===================================================================== */
+
+    // Selector de archivos (permite recargar el mismo archivo tras editarlo)
+    $('files').onchange = (e) => {
+      handleFiles([...e.target.files]);
+      e.target.value = '';
+    };
+
+    // Drag & drop global con realce visual
+    ['dragover', 'dragenter', 'dragleave', 'drop'].forEach((evName) => {
+      document.addEventListener(evName, (e) => {
+        e.preventDefault();
+        if (evName === 'dragover' || evName === 'dragenter') $('empty').classList.add('drag');
+        if (evName === 'dragleave' || evName === 'drop') $('empty').classList.remove('drag');
+        if (evName === 'drop' && e.dataTransfer && e.dataTransfer.files.length) {
+          handleFiles([...e.dataTransfer.files]);
+        }
+      });
+    });
+
+    document.addEventListener('click', hideTip);
+
+    // Cambio de pestañas principales
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.onclick = () => {
+        S.view = btn.dataset.v;
+        render();
+      };
+    });
+
+    // Filtros reactivos
+    $('fVirt').addEventListener('change', render);
+    $('fRuta').addEventListener('change', (e) => {
+      S.ruta = e.target.value;
+      render();
+    });
+    $('dQ').addEventListener('input', () => renderDetalle(DROWS));
+
+    // Filtros de Servicios clave
+    [['scPatio', 'patio'], ['scTipo', 'tipo'], ['scJor', 'jor'], ['scRuta', 'ruta']].forEach(([id, key]) => {
+      $(id).addEventListener('change', (e) => {
+        S.scF[key] = e.target.value;
+        renderSC();
+      });
+    });
+
+    $('scClr').onclick = () => {
+      S.scF = { fecha: '', patio: '', tipo: '', jor: '', ruta: '' };
+      ['scPatio', 'scTipo', 'scJor', 'scRuta'].forEach((id) => { $(id).value = ''; });
+      renderSC();
+    };
+
+    // Redimensionamiento responsivo de gráficos
+    let resizeTimer;
+    let lastIsMob = window.innerWidth <= 640;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        hideTip();
+        const curIsMob = window.innerWidth <= 640;
+        if (curIsMob !== lastIsMob && S.trips.length && S.view !== 'sc') {
+          lastIsMob = curIsMob;
+          render();
+          return;
+        }
+        lastIsMob = curIsMob;
+        Object.values(charts).forEach((ch) => ch && ch.resize());
+      }, 150);
+    });
+
+    // Reloj en vivo y auto-actualización por cambio de minuto en Colombia
+    function tickClock() {
+      const n = nowCO();
+      $('clock').textContent = hms(n.sec);
+      const curMin = Math.floor(n.sec / 60);
+      if ((S.trips.length || S.sc.length) && curMin !== S.lastCutMin) {
+        S.lastCutMin = curMin;
+        render();
+      }
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+  </script>
+</body>
+</html>
