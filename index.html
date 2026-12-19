@@ -305,12 +305,6 @@
       border: 2px dashed var(--border-strong);
       border-radius: 14px;
       background: var(--card);
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-
-    #empty.drag {
-      border-color: var(--amber);
-      background: var(--amber-soft);
     }
 
     #empty h2 {
@@ -321,7 +315,7 @@
     }
 
     #empty p {
-      margin: 0 auto 18px;
+      margin: 0 auto;
       max-width: 560px;
       color: var(--muted);
       font-size: 13px;
@@ -986,10 +980,6 @@
         text-align: center;
       }
 
-      .upload-btn {
-        width: 100%;
-      }
-
       main {
         padding: 10px 10px 24px;
         gap: 10px;
@@ -1121,7 +1111,7 @@
       }
     }
   </style>
-  <!-- Paso 1: Librería oficial de autenticación Microsoft (MSAL.js) -->
+  <!-- Librería oficial de autenticación Microsoft (MSAL.js) -->
   <script src="https://alcdn.msauth.net/browser/2.38.0/js/msal-browser.min.js"></script>
 </head>
 <body>
@@ -1145,31 +1135,23 @@
         <button class="btn tab" data-v="sc">Servicios clave</button>
       </nav>
 
-      <label class="btn p upload-btn" for="files">
-        Cargar archivos (.xlsx .xls .xlsm)
-      </label>
-      <input type="file" id="files" class="hidden" multiple accept=".xlsx,.xls,.xlsm">
-    </div>
-
-    <!-- Paso 2: Barra de conexión automática con OneDrive -->
-    <div id="odBar" class="row" style="gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
-      <button id="btnODConnect" type="button" class="btn on">Conectar OneDrive</button>
-      <button id="btnODRefresh" type="button" class="btn p hidden">Actualizar desde OneDrive</button>
-      <span id="odStatus" class="pill" style="white-space:normal;">Sin conectar a OneDrive</span>
+      <div id="odBar" class="row" style="gap:8px;align-items:center;flex-wrap:wrap;">
+        <span id="odStatus" class="pill" style="white-space:normal;">Conectando automáticamente con OneDrive...</span>
+        <button id="btnODRetry" type="button" class="btn p hidden">Reintentar conexión</button>
+      </div>
     </div>
   </header>
 
   <main>
     <!-- =====================================================================
-         ESTADO INICIAL / ZONA DE ARRASTRAR Y SOLTAR ARCHIVOS
+         ESTADO INICIAL DE SINCRONIZACIÓN AUTOMÁTICA
          ===================================================================== -->
     <section id="empty">
-      <h2 id="emptyT">Cargue los archivos para iniciar</h2>
+      <h2 id="emptyT">Sincronizando datos operativos...</h2>
       <p id="emptyP">
-        Seleccione o arrastre el <b>Nuevo Generador de Pérdidas</b> (.xlsx, .xls, .xlsm) y la
-        <b>Matriz Esqueleto Operativo</b> (.xlsx, .xls, .xlsm).
+        Conectando automáticamente con OneDrive / SharePoint para cargar el <b>Nuevo Generador de Pérdidas</b>
+        y la <b>Matriz Esqueleto Operativo</b>.
       </p>
-      <label class="btn p" for="files">Seleccionar archivos</label>
     </section>
 
     <!-- =====================================================================
@@ -1254,7 +1236,7 @@
           <span class="pill" id="isvDateBadge">Sin hoja ICD - ICK - ISV</span>
         </div>
         <p id="isvEmptyNote" class="mut hidden" style="margin-bottom:10px">
-          Cargue un archivo del Generador que incluya la hoja <b>ICD - ICK - ISV</b> para visualizar los índices de seguridad vial.
+          El archivo del Generador sincronizado no incluye la hoja <b>ICD - ICK - ISV</b> para visualizar los índices de seguridad vial.
         </p>
         <div class="isv-wrap">
           <div class="isv-top">
@@ -1502,7 +1484,10 @@
       scF: { fecha: '', patio: '', tipo: '', jor: '', ruta: '' },
       sortR: { k: 'kl', d: -1 },
       sortD: { k: 'sec', d: 1 }, // Por defecto: Hora inicio ascendente
-      lastCutMin: -1
+      lastCutMin: -1,
+      odLastError: '',
+      odGenErr: '',
+      odMatErr: ''
     };
 
     // Instancias activas de Chart.js y caché de filas de tablas ordenables
@@ -2352,74 +2337,6 @@
       fill('scJor', ['AM', 'PM', 'NOCHE'].filter((j) => S.sc.some((r) => r.jor === j)), 'Todas');
     }
 
-    /** Procesa uno o varios archivos .xlsx / .xls / .xlsm cargados por selector o arrastre. */
-    async function handleFiles(fileList) {
-      if (typeof XLSX === 'undefined') {
-        toast('No se pudo cargar la librería SheetJS. Verifique su conexión.', true);
-        return;
-      }
-      const files = [...fileList].filter((f) => /\.(xlsx|xls|xlsm)$/i.test(f.name));
-      if (!files.length) {
-        toast('Seleccione archivos válidos (.xlsx, .xls o .xlsm).', true);
-        return;
-      }
-
-      let gotGen = false;
-      let gotMat = false;
-      let gotISV = false;
-
-      for (const file of files) {
-        try {
-          const buf = await file.arrayBuffer();
-          const wb = XLSX.read(buf, { type: 'array', cellDates: false });
-
-          const gen = parseGen(wb);
-          if (gen !== null) {
-            S.trips = gen.rows;
-            S.hasHoraCol = gen.hasHoraCol;
-            S.patio = '';
-            S.ruta = '';
-            // Limpia ISV previo para evitar datos obsoletos si el nuevo libro no trae esa hoja
-            S.isv = parseISV(wb);
-            gotGen = true;
-            if (S.isv) gotISV = true;
-          }
-
-          const mat = parseMatriz(wb);
-          if (mat !== null) {
-            S.names = mat.names;
-            S.sc = mat.sc;
-            S.scF = { fecha: '', patio: '', tipo: '', jor: '', ruta: '' };
-            $('scRuta').dataset.sig = '';
-            populateSCFilters();
-            gotMat = true;
-          }
-        } catch (err) {
-          console.error(err);
-          toast(`Error al leer "${file.name}".`, true);
-          return;
-        }
-      }
-
-      if (!gotGen && !gotMat) {
-        toast('No se encontraron las hojas "GENERADOR DE PERDIDAS" ni "Consolidado".', true);
-        return;
-      }
-
-      const parts = [];
-      if (gotGen) parts.push(`Generador: ${f0(S.trips.length)} viajes`);
-      if (gotISV) parts.push('ISV actualizado');
-      if (gotMat) parts.push(`Matriz: ${f0(S.names.size)} rutas`);
-      if (gotGen && !S.hasHoraCol) {
-        toast('Advertencia: no se encontró la columna "HORA INICIO" en el Generador.', true);
-      } else if (gotGen && S.trips.length > 0 && S.trips.every((t) => !t.hasSec)) {
-        toast('Advertencia: no se pudieron leer horas válidas en "HORA INICIO".', true);
-      } else {
-        toast(parts.join(' · '));
-      }
-      render();
-    }
-
     /* =====================================================================
        4. FILTRADO EN TIEMPO REAL, AGREGACIÓN Y DESPEJE EXACTO DEL ICS
        ===================================================================== */
@@ -3120,10 +3037,18 @@
       $('filters').classList.toggle('hidden', !(hasT && v !== 'sc'));
 
       if (!need) {
-        $('emptyT').textContent = v === 'sc' ? 'Cargue la Matriz Esqueleto Operativo' : 'Cargue los archivos para iniciar';
-        $('emptyP').innerHTML = v === 'sc'
-          ? 'La vista <b>Servicios clave</b> se alimenta de la hoja <b>Consolidado</b>.'
-          : 'Seleccione o arrastre el <b>Nuevo Generador de Pérdidas</b> (.xlsx, .xls, .xlsm) y la <b>Matriz Esqueleto Operativo</b>.';
+        const specificErr = v === 'sc' ? (S.odMatErr || S.odLastError) : (S.odGenErr || S.odLastError);
+        if (specificErr) {
+          $('emptyT').textContent = 'No se pudo cargar la información';
+          $('emptyP').textContent = specificErr;
+        } else {
+          $('emptyT').textContent = v === 'sc'
+            ? 'Esperando datos de la Matriz'
+            : 'Sincronizando datos operativos...';
+          $('emptyP').innerHTML = v === 'sc'
+            ? 'La vista <b>Servicios clave</b> se está cargando automáticamente desde la hoja <b>Consolidado</b> en OneDrive / SharePoint.'
+            : 'Conectando automáticamente con OneDrive / SharePoint para obtener el <b>Nuevo Generador de Pérdidas</b> y la <b>Matriz Esqueleto Operativo</b>.';
+        }
       }
 
       ['ger', 'ope', 'sc'].forEach((id) => {
@@ -3721,7 +3646,7 @@
         : `${f0(activeLineas.size)} rutas en selección`;
 
       const noMatchSub = !S.trips.length
-        ? 'Cargue el Generador'
+        ? 'Sin datos del Generador'
         : (!activeLineas.size ? 'Sin número de línea en Matriz' : 'Sin coincidencias en Generador');
       const noPctSub = !S.trips.length
         ? 'Requiere Generador'
@@ -3827,24 +3752,6 @@
        8. ENLACE DE EVENTOS Y RELOJ EN VIVO (COLOMBIA)
        ===================================================================== */
 
-    // Selector de archivos (permite recargar el mismo archivo tras editarlo)
-    $('files').onchange = (e) => {
-      handleFiles([...e.target.files]);
-      e.target.value = '';
-    };
-
-    // Drag & drop global con realce visual
-    ['dragover', 'dragenter', 'dragleave', 'drop'].forEach((evName) => {
-      document.addEventListener(evName, (e) => {
-        e.preventDefault();
-        if (evName === 'dragover' || evName === 'dragenter') $('empty').classList.add('drag');
-        if (evName === 'dragleave' || evName === 'drop') $('empty').classList.remove('drag');
-        if (evName === 'drop' && e.dataTransfer && e.dataTransfer.files.length) {
-          handleFiles([...e.dataTransfer.files]);
-        }
-      });
-    });
-
     document.addEventListener('click', hideTip);
 
     // Cambio de pestañas principales
@@ -3909,18 +3816,26 @@
     setInterval(tickClock, 1000);
 
     /* =====================================================================
-       9. PASO 3: CONEXIÓN AUTOMÁTICA CON AZURE ENTRA ID / ONEDRIVE
+       9. CONEXIÓN Y ACTUALIZACIÓN AUTOMÁTICA (AZURE ENTRA ID / SHAREPOINT)
        ===================================================================== */
     const OD_CONFIG = {
       clientId: 'b386e1c8-3464-4df4-b549-01df4f3ffdee',
       tenantId: '33693052-1c93-4181-8c90-e31222d72a35',
       redirectUri: 'https://brave-wave-0a3479910.4.azurestaticapps.net/',
-      genPath: 'Documents/GENERADOR DE PERDIDAS - NO BORRAR NI RENOMBRAR/NUEVO GENERADOR ICS-ISV-DPV LG-FMS.xlsm',
-      matPath: 'Documents/GENERADOR DE PERDIDAS - NO BORRAR NI RENOMBRAR/Matriz_Esqueleto_Operativo.xlsx',
-      scopes: ['User.Read', 'Files.Read']
+      // Pega aquí el vínculo completo obtenido con "Compartir → Copiar vínculo" (solo lectura):
+      folderShareUrl: 'https://masivocapital900394791-my.sharepoint.com/:f:/r/personal/analistacc01_operaciones_masivocapital_co/_layouts/15/onedrive.aspx?id=%2Fpersonal%2Fanalistacc01%5Foperaciones%5Fmasivocapital%5Fco%2FDocuments%2FDocuments%2FGENERADOR%20DE%20PERDIDAS%20%2D%20NO%20BORRAR%20NI%20RENOMBRAR&share=cgp9w8QI%5FUK5SYvWc6WvaPr6EgUD6Z2VDdu7N34twvdSr0E4YA',
+      genFileName: 'NUEVO GENERADOR ICS-ISV-DPV LG-FMS.xlsm',
+      matFileName: 'Matriz_Esqueleto_Operativo.xlsx',
+      scopes: ['User.Read', 'Files.Read.All']
     };
 
+    const AUTO_REFRESH_MS = 5 * 60 * 1000; // Actualiza cada 5 minutos
+    const LOGIN_GUARD_KEY = 'simcap_od_redirect_attempted';
+
     let msalInstance = null;
+    let cachedFolderRef = null;
+    let odBusy = false;
+    let lastSyncOk = 0;
 
     function getMsalInstance() {
       if (msalInstance) return msalInstance;
@@ -3945,90 +3860,167 @@
       el.className = 'pill' + (tone ? ` ${tone}` : '');
     }
 
-    function setODConnectedUI(connected) {
-      $('btnODConnect')?.classList.toggle('hidden', connected);
-      $('btnODRefresh')?.classList.toggle('hidden', !connected);
+    function setODRetryVisible(show) {
+      $('btnODRetry')?.classList.toggle('hidden', !show);
     }
 
-    function setODBusy(busy) {
-      if ($('btnODConnect')) $('btnODConnect').disabled = busy;
-      if ($('btnODRefresh')) $('btnODRefresh').disabled = busy;
-    }
-
-    function encodeGraphPath(path) {
-      return path.split('/').map(encodeURIComponent).join('/');
-    }
-
-    async function getGraphToken(interactive = true) {
-      const pca = getMsalInstance();
-      await pca.handleRedirectPromise().catch(() => null);
-      let account = pca.getActiveAccount() || pca.getAllAccounts()[0];
-      if (!account) {
-        if (!interactive) return null;
-        const loginRes = await pca.loginPopup({ scopes: OD_CONFIG.scopes });
-        account = loginRes.account;
-        pca.setActiveAccount(account);
+    function showEmptyError(msg) {
+      S.odLastError = msg;
+      if (S.trips.length === 0 && S.sc.length === 0) {
+        $('emptyT').textContent = 'No se pudo cargar la información';
+        $('emptyP').textContent = msg;
       }
+    }
+
+    function encodeShareUrl(url) {
+      const bytes = new TextEncoder().encode(url.trim());
+      let bin = '';
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      const b64 = btoa(bin)
+        .replace(/=+$/, '')
+        .replace(/\//g, '_')
+        .replace(/\+/g, '-');
+      return `u!${b64}`;
+    }
+
+    async function getGraphToken(allowRedirect = true) {
+      const pca = getMsalInstance();
+      let account = pca.getActiveAccount() || pca.getAllAccounts()[0];
+
+      if (!account) {
+        if (allowRedirect && !sessionStorage.getItem(LOGIN_GUARD_KEY)) {
+          sessionStorage.setItem(LOGIN_GUARD_KEY, '1');
+          setODStatus('Redirigiendo a Microsoft para iniciar sesión...');
+          await pca.loginRedirect({ scopes: OD_CONFIG.scopes });
+          return { token: null, redirecting: true };
+        }
+        return { token: null, redirecting: false };
+      }
+
       try {
         const silent = await pca.acquireTokenSilent({ scopes: OD_CONFIG.scopes, account });
-        return silent.accessToken;
+        sessionStorage.removeItem(LOGIN_GUARD_KEY);
+        return { token: silent.accessToken, redirecting: false };
       } catch {
-        if (!interactive) return null;
-        const popup = await pca.acquireTokenPopup({ scopes: OD_CONFIG.scopes, account });
-        return popup.accessToken;
+        if (allowRedirect && !sessionStorage.getItem(LOGIN_GUARD_KEY)) {
+          sessionStorage.setItem(LOGIN_GUARD_KEY, '1');
+          setODStatus('Renovando sesión con Microsoft...');
+          await pca.acquireTokenRedirect({ scopes: OD_CONFIG.scopes, account });
+          return { token: null, redirecting: true };
+        }
+        return { token: null, redirecting: false };
       }
     }
 
-    async function fetchOneDriveWorkbook(token, path) {
-      const url = `https://graph.microsoft.com/v1.0/me/drive/root:/${encodeGraphPath(path)}:/content`;
+    async function resolveSharedFolder(token) {
+      if (cachedFolderRef) return cachedFolderRef;
+      const shareUrl = (OD_CONFIG.folderShareUrl || '').trim();
+      if (!shareUrl || shareUrl.includes('PEGA_AQUI')) {
+        throw new Error('Falta configurar folderShareUrl en OD_CONFIG con el vínculo compartido de la carpeta.');
+      }
+
+      const shareId = encodeShareUrl(shareUrl);
+      const res = await fetch(`https://graph.microsoft.com/v1.0/shares/${shareId}/driveItem`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store'
+      });
+
+      if (!res.ok) {
+        let detail = '';
+        if (res.status === 404) detail = ' — vínculo inválido o carpeta no encontrada';
+        else if (res.status === 403) detail = ' — sin acceso a la carpeta o falta permiso Files.Read.All';
+        else if (res.status === 401) detail = ' — sesión vencida';
+        const err = new Error(`HTTP ${res.status}${detail}`);
+        err.status = res.status;
+        throw err;
+      }
+
+      const meta = await res.json();
+      const target = meta.remoteItem || meta;
+      if (!target || !target.id || !target.parentReference || !target.parentReference.driveId) {
+        throw new Error('El vínculo no apunta a una carpeta válida de OneDrive o SharePoint.');
+      }
+
+      cachedFolderRef = {
+        driveId: target.parentReference.driveId,
+        folderId: target.id
+      };
+      return cachedFolderRef;
+    }
+
+    async function fetchSharedWorkbook(token, folderRef, fileName) {
+      const encodedName = encodeURIComponent(fileName);
+      const url = `https://graph.microsoft.com/v1.0/drives/${encodeURIComponent(folderRef.driveId)}/items/${encodeURIComponent(folderRef.folderId)}:/${encodedName}:/content`;
       const res = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },
         cache: 'no-store'
       });
+
       if (!res.ok) {
+        if (res.status === 401 || res.status === 403 || res.status === 404) cachedFolderRef = null;
         let detail = '';
-        if (res.status === 404) detail = ' — ruta o nombre no encontrado';
-        else if (res.status === 403) detail = ' — sin permiso Files.Read';
-        else if (res.status === 401) detail = ' — sesión no autorizada o vencida';
-        const err = new Error(`HTTP ${res.status}${detail} (${path.split('/').pop()})`);
+        if (res.status === 404) detail = ' — archivo no encontrado dentro de la carpeta';
+        else if (res.status === 403) detail = ' — sin permiso de lectura sobre el archivo';
+        else if (res.status === 401) detail = ' — sesión vencida';
+        const err = new Error(`HTTP ${res.status}${detail} (${fileName})`);
         err.status = res.status;
         throw err;
       }
+
       const arrayBuffer = await res.arrayBuffer();
       return XLSX.read(arrayBuffer, { type: 'array', cellDates: false });
     }
 
-    async function syncFromOneDrive(interactive = true) {
+    async function syncFromOneDrive(allowRedirect = true) {
+      if (odBusy) return;
       if (typeof XLSX === 'undefined') {
         const msg = 'No se pudo cargar la librería SheetJS. Verifique su conexión.';
         setODStatus(msg, 'bg-bad');
-        toast(msg, true);
+        setODRetryVisible(true);
+        showEmptyError(msg);
         return;
       }
 
-      setODBusy(true);
+      const shareUrl = (OD_CONFIG.folderShareUrl || '').trim();
+      if (!shareUrl || shareUrl.includes('PEGA_AQUI')) {
+        const msg = 'Falta configurar folderShareUrl en OD_CONFIG con el vínculo compartido de la carpeta.';
+        setODStatus(msg, 'bg-wa');
+        setODRetryVisible(true);
+        showEmptyError(msg);
+        return;
+      }
+
+      odBusy = true;
+      setODRetryVisible(false);
+      let redirecting = false;
+
       try {
-        setODStatus(interactive ? 'Autenticando con Microsoft...' : 'Verificando sesión de OneDrive...');
-        const token = await getGraphToken(interactive);
-        if (!token) {
-          setODConnectedUI(false);
-          setODStatus('Sesión vencida · pulse Conectar OneDrive', 'bg-wa');
+        setODStatus(lastSyncOk ? 'Actualizando desde OneDrive / SharePoint...' : 'Conectando automáticamente con OneDrive / SharePoint...');
+        const auth = await getGraphToken(allowRedirect);
+        if (auth.redirecting) {
+          redirecting = true;
+          return;
+        }
+        if (!auth.token) {
+          const msg = 'Sesión de Microsoft requerida · pulse Reintentar conexión';
+          setODStatus(msg, 'bg-wa');
+          setODRetryVisible(true);
+          showEmptyError(msg);
           return;
         }
 
-        setODConnectedUI(true);
-        setODStatus('Descargando Generador y Matriz desde OneDrive...');
-
+        const folderRef = await resolveSharedFolder(auth.token);
         const [resGen, resMat] = await Promise.allSettled([
-          fetchOneDriveWorkbook(token, OD_CONFIG.genPath),
-          fetchOneDriveWorkbook(token, OD_CONFIG.matPath)
+          fetchSharedWorkbook(auth.token, folderRef, OD_CONFIG.genFileName),
+          fetchSharedWorkbook(auth.token, folderRef, OD_CONFIG.matFileName)
         ]);
 
         const errs = [];
         let gotGen = false;
-        let gotISV = false;
         let gotMat = false;
         let has401 = false;
+        S.odGenErr = '';
+        S.odMatErr = '';
 
         if (resGen.status === 'fulfilled') {
           const gen = parseGen(resGen.value);
@@ -4037,13 +4029,14 @@
             S.hasHoraCol = gen.hasHoraCol;
             S.isv = parseISV(resGen.value);
             gotGen = true;
-            gotISV = Boolean(S.isv);
           } else {
-            errs.push('Generador: no se encontró la hoja "GENERADOR DE PERDIDAS"');
+            S.odGenErr = 'Generador: falta hoja "GENERADOR DE PERDIDAS"';
+            errs.push(S.odGenErr);
           }
         } else {
           if (resGen.reason && resGen.reason.status === 401) has401 = true;
-          errs.push(`Generador: ${resGen.reason.message}`);
+          S.odGenErr = `Generador: ${resGen.reason.message}`;
+          errs.push(S.odGenErr);
         }
 
         if (resMat.status === 'fulfilled') {
@@ -4057,25 +4050,25 @@
             populateSCFilters();
             gotMat = true;
           } else {
-            errs.push('Matriz: no se encontró la hoja "Consolidado"');
+            S.odMatErr = 'Matriz: falta hoja "Consolidado"';
+            errs.push(S.odMatErr);
           }
         } else {
           if (resMat.reason && resMat.reason.status === 401) has401 = true;
-          errs.push(`Matriz: ${resMat.reason.message}`);
+          S.odMatErr = `Matriz: ${resMat.reason.message}`;
+          errs.push(S.odMatErr);
         }
 
-        if (has401) setODConnectedUI(false);
+        if (has401) setODRetryVisible(true);
 
         if (!gotGen && !gotMat) {
-          throw new Error(errs.join(' | ') || 'No se pudieron leer los archivos de OneDrive.');
+          throw new Error(errs.join(' | ') || 'No se pudieron leer los archivos de la carpeta compartida.');
         }
 
+        S.odLastError = '';
+        lastSyncOk = Date.now();
         render();
 
-        const parts = [];
-        if (gotGen) parts.push(`Generador: ${f0(S.trips.length)} viajes`);
-        if (gotISV) parts.push('ISV');
-        if (gotMat) parts.push(`Matriz: ${f0(S.names.size)} rutas`);
         const hora = new Date().toLocaleTimeString('es-CO', {
           timeZone: 'America/Bogota',
           hour: '2-digit',
@@ -4085,45 +4078,65 @@
 
         if (errs.length) {
           setODStatus(`Parcial (${hora}) · ${errs.join(' | ')}`, 'bg-wa');
-          toast(`Cargado con alertas · ${parts.join(' · ')}`, true);
+          setODRetryVisible(true);
         } else {
-          setODStatus(`Sincronizado (${hora}) · ${parts.join(' · ')}`, 'bg-ok');
-          if (gotGen && !S.hasHoraCol) {
-            toast('Advertencia: no se encontró la columna "HORA INICIO" en el Generador.', true);
-          } else if (gotGen && S.trips.length > 0 && S.trips.every((t) => !t.hasSec)) {
-            toast('Advertencia: no se pudieron leer horas válidas en "HORA INICIO".', true);
-          } else {
-            toast(`OneDrive sincronizado · ${parts.join(' · ')}`);
-          }
+          setODStatus(`Actualizado ${hora} · Auto cada 5 min`, 'bg-ok');
         }
       } catch (err) {
-        console.error('Error OneDrive:', err);
+        console.error('Error OneDrive / SharePoint:', err);
         setODStatus(`Error: ${err.message}`, 'bg-bad');
-        toast(`Error OneDrive: ${err.message}`, true);
+        setODRetryVisible(true);
+        showEmptyError(err.message);
       } finally {
-        setODBusy(false);
+        if (!redirecting) odBusy = false;
       }
     }
 
     function initOneDrive() {
-      $('btnODConnect')?.addEventListener('click', () => syncFromOneDrive(true));
-      $('btnODRefresh')?.addEventListener('click', () => syncFromOneDrive(true));
+      $('btnODRetry')?.addEventListener('click', () => {
+        sessionStorage.removeItem(LOGIN_GUARD_KEY);
+        cachedFolderRef = null;
+        syncFromOneDrive(true);
+      });
 
       try {
         const pca = getMsalInstance();
         pca.handleRedirectPromise()
-          .then(() => {
-            const accounts = pca.getAllAccounts();
-            if (accounts.length > 0) {
-              pca.setActiveAccount(accounts[0]);
-              syncFromOneDrive(false);
+          .then((redirRes) => {
+            if (redirRes && redirRes.account) {
+              pca.setActiveAccount(redirRes.account);
+              sessionStorage.removeItem(LOGIN_GUARD_KEY);
             }
+            syncFromOneDrive(true);
           })
-          .catch((err) => console.error('Error iniciando MSAL:', err));
+          .catch((err) => {
+            console.error('Error iniciando MSAL:', err);
+            const msg = 'No se completó el inicio de sesión con Microsoft.';
+            setODStatus(msg, 'bg-bad');
+            setODRetryVisible(true);
+            showEmptyError(msg);
+          });
       } catch (err) {
         console.error('MSAL no disponible:', err);
-        setODStatus('Conector OneDrive no disponible (carga manual activa)', 'bg-wa');
+        const msg = 'Conector OneDrive / SharePoint no disponible.';
+        setODStatus(msg, 'bg-bad');
+        setODRetryVisible(true);
+        showEmptyError(msg);
       }
+
+      // Actualización periódica automática cada 5 minutos si la pestaña está visible
+      setInterval(() => {
+        if (!document.hidden && !odBusy) {
+          syncFromOneDrive(false);
+        }
+      }, AUTO_REFRESH_MS);
+
+      // Si el usuario vuelve a la pestaña después de más de 5 minutos, refresca al instante
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !odBusy && lastSyncOk > 0 && Date.now() - lastSyncOk >= AUTO_REFRESH_MS) {
+          syncFromOneDrive(false);
+        }
+      });
     }
 
     if (document.readyState === 'loading') {
